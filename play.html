@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261227141806">
+<link rel="stylesheet" href="style.css?v=20261227141933">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -621,7 +621,7 @@ function renderLeaderboard(){
     <div class="char sm" style="margin-bottom:10px"><img src="${CHARS.pin.img}" alt=""><div class="bubble" style="font-size:14px"><b>وينك على الرادار؟</b> أنت في المرتبة <b class="kufi">${AR(meIdx+1)}</b>${meIdx>0?` والفارق مع المركز الأعلى <b class="kufi">${AR(top-lb[meIdx].pts)}</b> نقطة`:' — أنت في القمة!'}${lb[meIdx].training?' (غير محسوبة في الترتيب)':''}</div></div>
     <h3 style="font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:6px"><img src="assets/icons/radar_ic.png" alt="" style="width:28px;height:28px">الأعلى نقاطًا</h3>
     <table class="lb"><tr><th>#</th><th>الاسم المستعار</th><th>الإدارة</th><th style="text-align:left">النقاط</th></tr>
-    ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${esc(x.name)}${x.me?' <span style="font-size:11px;color:var(--accent);font-weight:700">● أنت على الرادار</span>':''}</td><td class="small">${esc(x.dept)}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
+    ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${esc(x.name)}${x.me?' <span style="font-size:11px;color:#0E7A5C;font-weight:700">● أنت على الرادار</span>':''}</td><td class="small">${esc(x.dept)}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
     ${tie?`<div class="card water mt"><b class="kufi">تعادل! سؤال فاصل</b><div id="tieQ" class="mt"></div></div>`:''}
     <h3 class="mt2" style="font-size:16px;display:flex;align-items:center;gap:8px"><img src="assets/icons/trophy.png" alt="" style="width:28px;height:28px">تحدي الإدارات — متوسط النقاط</h3>
     ${dAvg.map(x=>`<div class="diff"><span style="min-width:110px">${esc(x.d)}</span><div class="bar"><i style="width:${Math.min(100,x.avg/MAX()*100)}%"></i></div><b class="kufi" style="min-width:34px;text-align:left">${AR(x.avg)}</b></div>`).join('')}`;

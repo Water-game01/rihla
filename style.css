@@ -7,7 +7,7 @@
   --sand:#ACE5CC;      /* الحدود والمكافآت */
   --water:#E3F5EC;     /* الماء والطبقات */
   --card:#F3FAF6;      /* خلفية البطاقات */
-  --water-deep:#4FB3A9;--accent:#FF822C;
+  --water-deep:#4FB3A9;--accent:#ACE5CC;
   --water-mid:#B9D0E4;
   --ok:#1E8E6E;
   --bad:#D9534F;
@@ -274,9 +274,9 @@ table.lb td.pts{text-align:left;font-family:'Noto Sans Arabic';font-weight:700}
 }
 
 /* هوية المركز الوطني لسلامة النقل: البرتقالي لنقطة القرار */
-.btn.sand{background:var(--accent);color:#fff}
-.btn.sand:hover{background:#FF9447}
-.hud .stat.pts .v{color:var(--accent)}
+.btn.sand{background:var(--accent);color:var(--navy-dark)}
+.btn.sand:hover{background:#BFF0D9}
+.hud .stat.pts .v{color:#0E7A5C}
 .effect.plus{background:#E3F5EC;color:#0E7A5C}
 
 /* حقوق المطوّر */
