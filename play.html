@@ -69,7 +69,9 @@
 
   /* بازل المواسير */
   .board{direction:ltr;display:grid;gap:3px;background:#ACE5CC;padding:3px;border-radius:14px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .cell{position:relative;aspect-ratio:1;background:#F3FAF6;border-radius:4px;overflow:hidden;border:0;padding:0;cursor:pointer;display:block;width:100%}
+  .cell{position:relative;background:#F3FAF6;border-radius:4px;overflow:hidden;border:0;padding:0;margin:0;cursor:pointer;display:block;width:100%;align-self:start;font-size:0;line-height:0}
+  .cell::before{content:'';display:block;padding-top:100%}
+  .cell .lbl{font-size:9px;line-height:1.2}
   .cell.block{cursor:default;background:#EAF3EE}
   .cell.src,.cell.sink{cursor:default}
   .cell svg{position:absolute;inset:0;width:100%;height:100%;display:block}
