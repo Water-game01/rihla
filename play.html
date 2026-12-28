@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261227143553">
+<link rel="stylesheet" href="style.css?v=20261228085000">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -129,15 +129,42 @@
   .scorebox div{background:var(--water);border-radius:12px;padding:10px;text-align:center}
   .scorebox b{display:block;font-family:'Noto Sans Arabic';font-size:20px}
   .scorebox span{font-size:11px;color:var(--muted)}
+
+  /* تغذية راجعة مضمّنة + عدّاد الانتقال */
+  .fbinline{margin-top:14px;border-radius:16px;background:#E3F5EC;padding:12px 14px;animation:fade .3s ease}
+  .fbinline.bad{background:#FBEDEA}
+  .fbinline .head{display:flex;align-items:center;gap:10px}
+  .fbinline .head img{width:44px;height:44px;object-fit:contain}
+  .fbinline .head b{font-size:15px;line-height:1.5}
+  .fbinline .fact{font-size:14px;line-height:1.7;margin-top:6px;color:var(--ink)}
+  .fbinline .row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .fbinline .src{margin:0;font-size:11px}
+  .nextbtn{position:relative;overflow:hidden;min-width:150px}
+  .nextbtn .bar{position:absolute;left:0;bottom:0;height:4px;background:rgba(255,255,255,.55);width:0}
+  .nextbtn.run .bar{animation:fill 3s linear forwards}
+  @keyframes fill{to{width:100%}}
+  .qart{display:flex;justify-content:center;margin:6px 0 2px}
+  .qart img{width:min(46vw,190px);height:auto;filter:drop-shadow(0 10px 16px rgba(0,59,52,.22))}
+  .evidence{display:flex;gap:10px;align-items:flex-start;background:#FFF9EC;border:1px solid rgba(172,229,204,.9);border-radius:14px;padding:10px 12px;margin:10px 0 4px;font-size:14px;line-height:1.75}
+  .evidence img{width:34px;height:34px;flex:none}
+  .evidence b{font-family:'Noto Sans Arabic';color:var(--navy)}
+  .opt{padding:12px 14px;font-size:15px;min-height:46px}
+  .opts{gap:8px;margin-top:12px}
+  .stagenote{font-size:11px;color:var(--muted)}
+  /* بازل مبسّط */
+  .board{max-width:300px!important}
+  .cell.empty{background:#EEF7F2;cursor:default}
+  .cell.empty svg{opacity:.35}
+  .puzzlehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .puzzlehead .btn.ghost{font-size:13px}
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- شريط المعلومات الثابت -->
   <div class="hudbar"><div class="in">
     <div class="me"><img id="hbChar" src="assets/drop.png" alt=""><div><b id="hbName">—</b><span id="hbDept"></span></div></div>
     <div class="nums">
-      <div class="n wallet"><img src="assets/icons/wallet.png" alt=""><div><div class="v" id="hbWallet">٢٠٠</div><div class="k">لتر في المحفظة</div></div></div>
+      <div class="n wallet"><img src="assets/icons/wallet.png" alt=""><div><div class="v">٢٠٠</div><div class="k">لتر • تذكرتك</div></div></div>
       <div class="n"><img src="assets/icons/medal.png" alt=""><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
     </div>
     <div class="home"><span class="chipmini" id="modeChip"></span><a class="ibtn" href="index.html?switch=1" aria-label="تغيير الاسم"><img src="assets/icons/btn_home.png" alt=""></a></div>
@@ -155,63 +182,41 @@
       </div>
       <div class="mapstage" id="mapwrap"></div>
       <div class="inner">
-        <div class="char sm" id="mapChar">
-          <img src="assets/drop.png" alt="">
-          <div class="bubble" id="mapMsg"></div>
-        </div>
-        <div id="predBox" hidden>
-          <div class="pred"><input type="range" id="pred" min="0" max="200" value="150" step="5"><div class="pv"><span id="predV">١٥٠</span> لتر</div></div>
-        </div>
-        <div class="legend"><span><img src="assets/icons/btn_play.png" alt="">المحطة المفتوحة</span><span><img src="assets/icons/btn_check.png" alt="">مكتمل</span><span><img src="assets/icons/lock.png" alt="">مغلق</span><span><img src="assets/icons/plant2.png" alt="">نبتتك تكبر مع كل إعادة استخدام</span></div>
-        <select class="input" id="roundSel" hidden></select>
+        <div class="char sm" id="mapChar"><img src="assets/drop.png" alt=""><div class="bubble" id="mapMsg"></div></div>
+        <div class="legend"><span><img src="assets/icons/btn_play.png" alt="">المحطة المفتوحة</span><span><img src="assets/icons/btn_check.png" alt="">مكتملة</span><span><img src="assets/icons/lock.png" alt="">مغلقة</span></div>
       </div>
     </div>
   </section>
 
-  <!-- السؤال -->
+  <!-- السؤال (مع التغذية الراجعة المضمّنة) -->
   <section class="screen" id="s-q"><div class="card" id="qcard"></div></section>
-  <!-- التغذية الراجعة -->
-  <section class="screen" id="s-fb"><div class="card" id="fbcard"></div></section>
 
-  <!-- بازل المواسير -->
+  <!-- بازل المواسير المبسّط -->
   <section class="screen" id="s-pipe">
     <div class="card" style="padding:14px">
-      <div class="qhead"><span class="num" id="pNum"></span><span class="stepkind"><img src="assets/icons/flip_ic.png" alt="">وصّل الموية</span><span class="kind" id="pInfo"></span></div>
-      <div class="char sm" style="margin:8px 0 10px"><img src="assets/radar.png" alt="" id="pchar"><div class="bubble" id="pmsg" style="font-size:14px"></div></div>
-      <div class="pstats"><span id="psLeak"><img src="assets/icons/check.png" alt=""><em id="psLeakV">٠</em> تسرب</span><span><img src="assets/icons/house.png" alt=""><em id="psServed">٠/٠</em> وصلها الماء</span><span><img src="assets/icons/drop_ic.png" alt=""><em id="psLost">٠</em> لتر ضاع</span></div>
+      <div class="puzzlehead"><span class="num" id="pNum" style="font-family:'Noto Sans Arabic';font-weight:800;color:var(--sand)"></span><span class="stepkind"><img src="assets/icons/flip_ic.png" alt="">وصّل الموية • +١٠</span></div>
+      <div class="char sm" style="margin:4px 0 10px"><img src="assets/loop.png" alt="" id="pchar"><div class="bubble" id="pmsg" style="font-size:14px">لفّ المواسير بالضغط عليها حتى يوصل الماء من الخزان إلى المحطة.</div></div>
       <div class="boardwrap"><div class="board" id="board"></div></div>
-      <div class="ibtn-row mt" style="justify-content:space-between"><button class="btn ghost sm" id="btnReshuffle"><img class="ic" src="assets/icons/flip_ic.png" alt="">خريطة جديدة</button><span class="ibtn-lbl"><button class="ibtn" id="pipeMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>
-    </div>
-  </section>
-  <section class="screen" id="s-pipedone"><div class="card center" id="pipecard"></div></section>
-
-  <!-- تحديد موقع التسرب على مخطط المحطة -->
-  <section class="screen" id="s-locate">
-    <div class="card" style="padding:14px">
-      <div class="qhead"><span class="num" id="lNum"></span><span class="stepkind"><img src="assets/icons/pin_ic.png" alt="">مهمة إضافية</span><span class="kind">+١٠ نقاط للموقع الصحيح</span></div>
-      <div class="char sm" style="margin:8px 0 4px"><img src="assets/drop.png" alt="" id="lchar"><div class="bubble" id="lmsg" style="font-size:14px"></div></div>
-      <div class="plan" id="plan"></div>
-      <div id="lresult" class="mt"></div>
-      <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="locMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>
+      <div id="pipeDone"></div>
+      <div class="ibtn-row mt" style="justify-content:space-between" id="pipeCtl"><button class="btn ghost sm" id="btnSkip">تخطّي البازل (−٥ نقاط)</button><span class="ibtn-lbl"><button class="ibtn" id="pipeMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>
     </div>
   </section>
 
-  <!-- كشف الحساب -->
+  <!-- كشف الرحلة -->
   <section class="screen" id="s-end">
     <div class="card dark center">
-      <div class="tag">إغلاق الحسابات</div>
+      <div class="tag">كشف الرحلة</div>
       <h2 style="font-size:24px;margin-top:4px">وصلنا! اكتملت رحلتك</h2>
       <div class="final-badges" id="finalBadges"></div>
       <div class="bigscore" style="color:#fff"><span id="finalScore">0</span> <small>نقطة من <span id="maxScore"></span></small></div>
-      <p class="small" style="opacity:.85" id="predNote"></p>
+      <p class="small" style="opacity:.85" id="timeNote"></p>
       <div class="ibtn-row mt" style="justify-content:center;gap:22px">
         <span class="ibtn-lbl"><button class="ibtn lg" id="btnShare" aria-label="مشاركة"><img src="assets/icons/btn_share.png" alt=""></button>مشاركة النتيجة</span>
-        <span class="ibtn-lbl"><button class="ibtn lg" id="btnOther" aria-label="جولة أخرى"><img src="assets/icons/pin_ic.png" alt=""></button><span id="btnOtherLbl">أسئلة جديدة</span></span>
       </div>
     </div>
     <div class="card mt">
       <div class="tabs">
-        <button class="on" data-tab="stmt">كشف الحساب</button>
+        <button class="on" data-tab="stmt">كشف الرحلة</button>
         <button data-tab="badges">الشارات</button>
         <button data-tab="lb">وينك على الرادار؟</button>
         <button data-tab="org">لوحة المنظّم</button>
@@ -219,8 +224,8 @@
       <div id="tab-stmt"></div><div id="tab-badges" hidden></div><div id="tab-lb" hidden></div><div id="tab-org" hidden></div>
     </div>
     <div class="card water mt">
-      <h3 style="font-size:16px">مصادر المعلومات</h3>
-      <p class="small muted">القيم في اللعبة أوزان للعب، ولا تمثل استهلاكًا فعليًا.</p>
+      <h3 style="font-size:16px;display:flex;align-items:center;gap:8px"><img src="assets/icons/safetybook.png" alt="" style="width:30px;height:30px">مراجع المحتوى</h3>
+      <p class="small muted">الأرقام في المكتب والمغسلة افتراضية. الحالات الدولية مادة تعليمية صيغت خياراتها للعبة. لا تمثل اللعبة تعليمات تشغيل أو إجراءات تحقيق معتمدة.</p>
       <ol class="small" id="srcList" style="line-height:1.9;padding-right:18px"></ol>
     </div>
   </section>
@@ -236,15 +241,15 @@
     <img class="preview" id="sharePreview" alt="بطاقة النتيجة">
     <div class="acts">
       <button class="btn sand" id="shareNative"><img class="ic" src="assets/icons/share.png" alt="">مشاركة</button>
-      <a class="btn light" id="shareSave" download="لكل-قطرة-عنوان.png"><img class="ic" src="assets/icons/wallet.png" alt="">حفظ الصورة</a>
+      <a class="btn light" id="shareSave" download="كل-قطرة-لها-رحلة.png"><img class="ic" src="assets/icons/wallet.png" alt="">حفظ الصورة</a>
       <button class="btn ghost" id="shareCopy">نسخ النص</button>
     </div>
     <p class="small muted center mt" style="margin-bottom:0">تظهر البطاقة باسمك المستعار فقط.</p>
   </div>
 </div>
 
-<script src="questions.js?v=20261227141245"></script>
-<script src="profile.js?v=20261227141245"></script>
+<script src="questions.js?v=20261228085000"></script>
+<script src="profile.js?v=20261228085000"></script>
 <script>
 /* ============ أدوات ============ */
 const $ = s => document.querySelector(s);
@@ -252,57 +257,36 @@ const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + AR(Math.abs(n));
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY = 'ntsc_v2';
+const KEY = 'ntsc_v3';
 const store = { get:k=>{try{return JSON.parse(localStorage.getItem(KEY+'_'+k))}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(KEY+'_'+k,JSON.stringify(v))}catch(e){}} };
-let __uiLock=0; /* يمنع النقرة الشبح على iOS: تجاهل أي نقرة خلال 450ms بعد تبديل الشاشة */
+let __uiLock=0;
 document.addEventListener('click', e=>{ if(Date.now()<__uiLock){ e.stopPropagation(); e.preventDefault(); } }, true);
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('#'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); __uiLock=Date.now()+450; }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
 function floatDelta(txt, cls){ const d=$('#delta'); d.textContent=txt; d.style.color = cls==='plus'?'#1E8E6E':cls==='minus'?'#D9534F':'#004E44'; d.classList.remove('go'); void d.offsetWidth; d.classList.add('go'); }
-
 const P = Profile.require() || {nick:'لاعب', dept:'', char:'drop'};
 
-/* ============ المستويات (بازل) ============ */
-const PIPE_LEVELS = [
-  {rows:4, cols:4, sinks:1, blocks:1, sinkNames:['المقر'], sinkIcons:['desk']},
-  {rows:5, cols:5, sinks:1, blocks:2, sinkNames:['الاستراحة'], sinkIcons:['bus']},
-  {rows:5, cols:5, sinks:2, blocks:3, sinkNames:['القطار','الحديقة'], sinkIcons:['train','tree']},
-  {rows:6, cols:6, sinks:2, blocks:4, sinkNames:['الميناء','المطعم'], sinkIcons:['ship','plant2']},
-  {rows:7, cols:7, sinks:3, blocks:6, sinkNames:['المطار','الصالة','الحديقة'], sinkIcons:['plane','desk','tree']},
-];
-const PIPE_MSGS = {
-  start:['أول محطة: لفّ المواسير عشان يوصل الماء من الخزان للمقر. كل فتحة مفتوحة فيها ماء تسحب من محفظتك.','الاستراحة عطشانة. سكّر التسربات أول، ثم مدّ المسار.','مصبّان في نفس الشبكة: القطار والحديقة. خطّط قبل ما تلف.','خريطة أوسع وتسربان يسحبون ضعف. ركّز على المسار الرئيسي.','آخر محطة: ثلاثة مصبّات وخزان واحد. أنت الكابتن، والشبكة شبكتك.'],
-  leak:['فيه تسرب! محفظتك تنقص.','شوف القطرة… فتحة مفتوحة فيها ماء.','التسرب الصغير يكلّف مع الوقت.'],
-  progress:['وصل الماء! كمّل الباقي.','ممتاز، مصبّ ثاني صار له ماء.'],
-  win:['الشبكة محكمة ولا قطرة ضايعة!','واضح إنك من المركز الوطني لسلامة النقل — شبكة مرتبة وماء واصل.','نفس الموية، وصلت لكل محطة!'],
-};
-const PIPE_WIN_CLEAN = 20, PIPE_WIN_LEAKY = 10, PIPE_MAX_LOSS = 10;
-
-/* ============ الحالة ============ */
-let G = null, S = null, timer = null;
+/* ============ القواعد ============ */
+const PUZZLE_PTS = 10, SKIP_PTS = -5, STREAK_BONUS = 10, DONE_BONUS = 20;
 const R = () => ROUNDS[G.round];
-function buildSteps(round){ const st=[]; for(let s=0;s<5;s++){ ROUNDS[round].questions.filter(q=>q.stage===s).forEach(q=>{ st.push({type:'q', n:q.n, stage:s}); if(q.locate) st.push({type:'locate', n:q.n, stage:s}); }); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
-const LOCATE_PTS = 10;
+const MAX = () => R().maxScore + 5*PUZZLE_PTS;   // 200 + 50 = 250
+function buildSteps(round){ const st=[]; for(let s=0;s<5;s++){ ROUNDS[round].questions.filter(q=>q.stage===s).forEach(q=>st.push({type:'q', n:q.n, stage:s})); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
+let G=null, autoT=null;
 function newGame(roundIdx){
   const today = new Date().toISOString().slice(0,10);
-  return { round: roundIdx, steps: buildSteps(roundIdx), step: 0, wallet: 200, pts: 0, pipePts: 0, pipeLost: 0, streak: 0, streakBonus: false,
-    answers: [], puzzles: [], correctK: 0, reuse: 0, leakReported: false, located: false,
-    nick: P.nick, dept: P.dept, char: P.char, pred: null, official: (store.get('official_'+today) == null), date: today, startedAt: Date.now(), done:false };
+  return { round: roundIdx, steps: buildSteps(roundIdx), step: 0, pts: 0, streak: 0, streakBonus: false,
+    answers: [], puzzles: [], correctK: 0, loopOK: 0,
+    nick: P.nick, dept: P.dept, char: P.char, official: (store.get('official_'+today) == null), date: today, startedAt: Date.now(), done:false };
 }
 const CUR = () => G.steps[G.step];
 const QOF = st => R().questions[st.n-1];
-const MAX = () => R().maxScore + 5*PIPE_WIN_CLEAN + LOCATE_PTS;
 function save(){ store.set('game', G); }
-
-/* ============ الشريط الثابت ============ */
 function hud(){
   $('#hbName').textContent = P.nick; $('#hbDept').textContent = P.dept; $('#hbChar').src = CHARS[P.char].img;
   if (!G) return;
-  const w=$('#hbWallet'), p=$('#hbPts');
-  const nw=AR(G.wallet), np=sign(G.pts+G.pipePts);
-  if (w.textContent!==nw){ w.textContent=nw; w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse'); }
+  const p=$('#hbPts'), np=AR(G.pts);
   if (p.textContent!==np){ p.textContent=np; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); }
-  $('#modeChip').textContent = '';
+  $('#modeChip').textContent='';
 }
 
 /* ============ الخريطة ============ */
@@ -312,19 +296,18 @@ function stageState(si){
   return (G.step >= idx[0]) ? 'open' : 'locked';
 }
 function renderMap(){
-  let s = `<img class="base" src="assets/map.png" alt="خريطة الرحلة">`;
+  let s = `<img class="base" src="assets/map.png" alt="خريطة المسار">`;
   STAGES.forEach((st,i)=>{
     const state = stageState(i);
     const mark = state==='done' ? 'btn_check' : state==='locked' ? 'lock' : 'btn_play';
     const idx = G.steps.map((x,k)=>x.stage===i?k:-1).filter(k=>k>=0);
-    const dots = idx.map(k=>`<i class="${G.steps[k].type==='pipe'?'p':G.steps[k].type==='locate'?'l':'q'} ${G.step>k?'on':''}"></i>`).join('');
+    const dots = idx.map(k=>`<i class="${G.steps[k].type==='pipe'?'p':'q'} ${G.step>k?'on':''}"></i>`).join('');
     s += `<button type="button" class="hot ${state}" data-i="${i}" style="left:${st.x}%;top:${st.y}%" aria-label="${st.name}">
       <div class="ring"><img class="mark" src="assets/icons/${mark}.png" alt=""><span class="num">${AR(i+1)}</span></div>
       <div class="lab"><b>${st.name}</b><span>${st.sub}</span><div class="dots">${dots}</div></div></button>`;
   });
-  const pstage = G.done ? 3 : Math.min(G.reuse, 2);
+  const pstage = G.done ? 3 : Math.min(G.loopOK, 2);
   s += `<img class="deco" src="assets/icons/plant${pstage}.png" alt="" style="left:47%;top:63%;width:${15+pstage*3}%">`;
-  if (G.leakReported) s += `<img class="deco" src="assets/icons/btn_check.png" alt="" style="left:90%;top:47%;width:9%">`;
   $('#mapwrap').innerHTML = s;
   document.querySelectorAll('.hot').forEach(g=> g.onclick = ()=>{
     const i=+g.dataset.i, st=stageState(i);
@@ -332,297 +315,196 @@ function renderMap(){
     if (st==='done'){ toast('هذه المحطة مكتملة ✓'); return; }
     go();
   });
-  const total=G.steps.length, done=G.step;
-  $('#qCount').textContent = `${AR(done)} / ${AR(total)} محطة`;
-  $('#prog').style.width = (done/total*100)+'%';
+  $('#qCount').textContent = `${AR(G.step)} / ${AR(G.steps.length)} محطة`;
+  $('#prog').style.width = (G.step/G.steps.length*100)+'%';
   const cur = CUR();
-  $('#predBox').hidden = !(G.step===0 && G.pred==null);
-  if (G.step===0 && G.pred==null){
+  if (G.step===0){
     $('#mapChar img').src = CHARS.drop.img;
-    $('#mapMsg').innerHTML = `صباح الخير يا <b>${esc(P.nick)}</b>! أودعنا في محفظتك <b>٢٠٠ لتر</b>. تتوقع كم بيبقى معك آخر اليوم؟ حرّك المؤشر ثم اضغط <b>المقر</b>.`;
+    $('#mapMsg').innerHTML = `هلا يا <b>${esc(P.nick)}</b>! تذكرتك ٢٠٠ لتر، ونقاطك تبدأ من الصفر. خمس محطات، في كل محطة سؤالان وبازل. ابدأ من <b>مقر المركز</b>.`;
   } else if (cur){
-    const who = cur.type==='pipe' ? 'flip' : cur.type==='locate' ? 'pin' : QOF(cur).who; const c = CHARS[who];
+    const who = cur.type==='pipe' ? 'flip' : QOF(cur).who; const c = CHARS[who];
     $('#mapChar img').src = c.img;
-    $('#mapMsg').innerHTML = cur.type==='pipe' ? `<b>${STAGES[cur.stage].name}</b> ينتظر الماء. لوب جهّز لك شبكة المواسير.` : cur.type==='locate' ? `مهمة إضافية في <b>${STAGES[cur.stage].name}</b>: حدّد مكان التسرب على المخطط.` : `<b>${STAGES[cur.stage].name}</b> مفتوح. ${c.name} بانتظارك عند السؤال ${AR(QOF(cur).n)}.`;
+    $('#mapMsg').innerHTML = cur.type==='pipe' ? `<b>${STAGES[cur.stage].name}</b>: لوب جهّز لك شبكة المواسير.` : `<b>${STAGES[cur.stage].name}</b> مفتوحة. ${c.name} بانتظارك.`;
   }
   hud();
 }
-$('#pred').oninput = e => $('#predV').textContent = AR(e.target.value);
-
-/* الانتقال للخطوة الحالية */
-function go(){
-  if (G.pred==null) G.pred = +$('#pred').value;
-  const cur = CUR(); if (!cur){ finish(); return; }
-  if (cur.type==='q') openQuestion(); else if (cur.type==='locate') openLocate(cur); else openPipe(cur.lvl);
-}
+function go(){ const cur=CUR(); if(!cur){ finish(); return; } if(cur.type==='q') openQuestion(); else openPipe(cur.lvl); }
 function advance(){
+  clearTimeout(autoT); autoT=null;
   const prev = CUR().stage;
   G.step++; save();
   if (G.step >= G.steps.length){ finish(); return; }
   if (CUR().stage !== prev) toast('🔓 فُتحت محطة جديدة: ' + STAGES[CUR().stage].name);
   renderMap(); go();
 }
-function backToMap(){ renderMap(); show('s-map'); }
+function backToMap(){ clearTimeout(autoT); autoT=null; renderMap(); show('s-map'); }
+/* زر «التالي» مع انتقال تلقائي بعد ٣ ثوانٍ */
+function armNext(container, label, icon){
+  container.insertAdjacentHTML('beforeend', `<div class="row2"><button class="btn nextbtn run" id="nextBtn"><img class="ic" src="assets/icons/${icon}.png" alt="">${label}<span class="bar"></span></button><span class="small muted" id="autoNote">ينتقل تلقائيًا…</span></div>`);
+  $('#nextBtn').onclick = advance;
+  autoT = setTimeout(advance, 3000);
+}
 
 /* ============ الأسئلة ============ */
 function openQuestion(){
-  const q = QOF(CUR()); const c = CHARS[q.who];
-  const kinds = {decision:'قرار يومي — يخصم من المحفظة', knowledge:'سؤال معرفي — +١٥ أو −٥', reuse:'إعادة استخدام — +٢٥', leak:'تحديد التسرب — +١٥', developer:'حل الحي المتكامل — +٢٥'};
-  let body = q.tf ? `<div class="tf"><button class="opt" data-v="true">صح</button><button class="opt" data-v="false">خطأ</button></div>`
-    : `<div class="opts">` + q.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${typeof o==='string'?o:o.t}</span><span class="n">${AR(i+1)}</span></button>`).join('') + `</div>`;
+  const q = QOF(CUR()); const c = CHARS[q.who]; const st = STAGES[q.stage];
+  const body = q.tf ? `<div class="tf"><button class="opt" data-v="true">صح</button><button class="opt" data-v="false">خطأ</button></div>`
+    : `<div class="opts">` + q.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${o}</span><span class="n">${AR(i+1)}</span></button>`).join('') + `</div>`;
   $('#qcard').innerHTML = `
-    <div class="qhead"><span class="num">${STAGES[q.stage].name} • ${AR(q.n)} / ${AR(R().questions.length)}</span><span class="who">${c.name} • ${c.role}</span><span class="kind">${kinds[q.type]}</span></div>
-    <div class="char"><img src="${c.img}" alt="${c.name}"><div class="bubble"><div class="qtitle">${q.title}</div><div class="qtext">${q.text}</div></div></div>
+    <div class="qhead"><span class="num">${st.name} • ${AR(q.n)} / ١٠</span><span class="who">${c.name}</span><span class="kind">+${AR(q.pts)} نقطة</span></div>
+    <div class="stagenote" style="display:flex;align-items:center;gap:6px"><img src="assets/icons/casefile.png" alt="" style="width:18px;height:18px">${st.note}</div>
+    <div class="qart"><img src="assets/q${q.n}.png" alt=""></div>
+    <div class="evidence"><img src="assets/icons/photos.png" alt=""><div><b>الدليل:</b> ${q.evidence}</div></div>
+    <div class="char"><img src="${c.img}" alt="${c.name}" style="width:64px;height:64px"><div class="bubble"><div class="qtitle" style="font-size:17px">${q.title}</div><div class="qtext" style="font-size:16px">${q.tf?'صح أم خطأ؟ ':''}${q.text}</div></div></div>
     ${body}
+    <div id="fbslot"></div>
     <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="backMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>`;
   $('#backMap').onclick = backToMap;
   document.querySelectorAll('#qcard .opt').forEach(b=> b.onclick = ()=> answer(q, b.dataset.v));
   show('s-q');
 }
 function answer(q, v){
+  if (G.answers[q.n-1]) return;   // تُحتسب أول إجابة فقط
   document.querySelectorAll('#qcard .opt').forEach(b=>b.disabled=true);
-  let liters=0, points=0, correct=false, chosenText='';
-  if (q.type==='knowledge'){
-    const val = q.tf ? (v==='true') : +v; correct = (val === q.answer); points = correct ? 15 : -5;
-    chosenText = q.tf ? (val?'صح':'خطأ') : q.opts[val];
-    if (correct){ G.correctK++; G.streak++; if (G.streak===3 && !G.streakBonus){ G.streakBonus=true; G.pts+=10; } } else G.streak=0;
-    document.querySelectorAll('#qcard .opt').forEach(b=>{ const bv = q.tf ? (b.dataset.v==='true') : +b.dataset.v; if (bv===q.answer) b.classList.add('correct'); else if (bv===val) b.classList.add('wrong'); else b.classList.add('dim'); });
-  } else {
-    const o = q.opts[+v]; chosenText=o.t; correct = (+v===q.best); liters = o.l||0; points = o.p||0;
-    if (q.type==='reuse' && correct) G.reuse++;
-    if (q.type==='leak' && correct) G.leakReported = true;
-    document.querySelectorAll('#qcard .opt').forEach(b=>{ if (+b.dataset.v===q.best) b.classList.add('correct'); else if (+b.dataset.v===+v) b.classList.add('wrong'); else b.classList.add('dim'); });
-  }
-  G.wallet = Math.max(0, G.wallet + liters); G.pts += points;
-  G.answers[q.n-1] = {v, correct, liters, points, chosenText};
-  hud();
-  const d = liters||points; if (d) floatDelta((liters? sign(liters)+' لتر' : sign(points)+' نقطة'), d>0?'plus':'minus');
-  setTimeout(()=> feedback(q, correct, liters, points), 650);
-}
-function feedback(q, correct, liters, points){
-  const c = CHARS[q.who]; const src = SOURCES[q.src];
-  const effTxt = liters ? `${sign(liters)} لتر` : `${sign(points)} نقطة`;
-  const effCls = (liters||points) > 0 ? 'plus' : 'minus';
-  const streakNote = (q.type==='knowledge' && G.streak===3 && G.streakBonus) ? `<div class="effect plus mt" style="font-size:15px"><img src="assets/icons/medal.png" alt="" style="width:26px;height:26px">سلسلة ذهبية: +١٠ نقاط</div>` : '';
-  const headline = correct ? q.msg : (q.type==='knowledge' ? 'ما ضبطت هذي المرة. الإجابة الصحيحة: ' + (q.tf ? (q.answer?'صح':'خطأ') : q.opts[q.answer]) : 'فيه خيار أفضل: ' + q.opts[q.best].t);
-  const heroImg = (q.type==='reuse' && correct) ? 'assets/loop.png' : c.img;
-  const extra = '';
-  const next = CUR() && G.steps[G.step+1];
-  const nextLabel = !next ? 'إغلاق الحسابات' : next.type==='pipe' ? 'وصّل الموية لهذه المحطة' : next.type==='locate' ? 'مهمة إضافية: حدّد مكان تجمّع الماء' : 'السؤال التالي';
-  $('#fbcard').innerHTML = `
-    <div class="char"><img src="${heroImg}" alt="" style="${heroImg.includes('flip_water')?'width:120px;height:120px':''}"><div class="bubble"><b>${headline}</b>${q.fact?`<div class="fact">${q.fact}</div>`:''}</div></div>
-    <div class="mt"><span class="effect ${effCls}">${effTxt}</span></div>
-    ${streakNote}
-    <div class="src">المرجع: <a href="${src.u}" target="_blank" rel="noopener">${src.n}</a></div>
-    ${extra}
-    <button class="btn block mt2" id="nextBtn"><img class="ic" src="assets/icons/${!next?'wallet':next.type==='pipe'?'flip_ic':next.type==='locate'?'pin_ic':'btn_play'}.png" alt="">${nextLabel}</button>
-    <div class="ibtn-row mt" style="justify-content:flex-end"><span class="ibtn-lbl"><button class="ibtn" id="fbMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>`;
-  $('#nextBtn').onclick = advance;
-  $('#fbMap').onclick = ()=>{ G.step++; save(); if (G.step>=G.steps.length) finish(); else backToMap(); };
-  save(); show('s-fb');
+  const val = q.tf ? (v==='true') : +v; const correct = (val === q.answer);
+  const points = correct ? q.pts : 0;
+  if (correct){ G.correctK++; G.streak++; if (q.loop) G.loopOK++; if (G.streak===3 && !G.streakBonus){ G.streakBonus=true; G.pts+=STREAK_BONUS; } } else G.streak=0;
+  G.pts += points;
+  G.answers[q.n-1] = {v, correct, points};
+  document.querySelectorAll('#qcard .opt').forEach(b=>{ const bv = q.tf ? (b.dataset.v==='true') : +b.dataset.v; if (bv===q.answer) b.classList.add('correct'); else if (bv===val) b.classList.add('wrong'); else b.classList.add('dim'); });
+  hud(); if (points) floatDelta('+'+AR(points)+' نقطة','plus');
+  const c=CHARS[q.who], src=SOURCES[q.src];
+  const next = G.steps[G.step+1];
+  const headline = correct ? 'إجابة دقيقة!' : 'ما ضبطت. الإجابة: ' + (q.tf ? (q.answer?'صح':'خطأ') : q.opts[q.answer]);
+  const streakNote = (correct && G.streak===3 && G.streakBonus && G.pts>=0) ? ` <span class="chip" style="color:var(--navy);background:#fff">🔥 سلسلة ذهبية +١٠</span>` : '';
+  const fb = document.createElement('div'); fb.className = 'fbinline' + (correct?'':' bad');
+  fb.innerHTML = `<div class="head"><img src="${c.img}" alt=""><b>${headline} <span class="chip" style="color:var(--navy);background:#fff">${correct?'+'+AR(points):'٠'} نقطة</span>${streakNote}</b></div>
+    <div class="fact">${q.fb}</div>
+    <p class="src">المرجع: <a href="${src.u}" target="_blank" rel="noopener">${src.n}</a></p>`;
+  $('#fbslot').appendChild(fb);
+  armNext(fb, next.type==='pipe' ? 'وصّل الموية' : 'السؤال التالي', next.type==='pipe' ? 'flip_ic' : 'btn_play');
+  save(); fb.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-/* ============ مهمة إضافية: تحديد موقع التسرب على مخطط المحطة ============ */
-/* PLAN_ROOMS معرّف في questions.js */
-function planSVG(){
-  const rooms = PLAN_ROOMS.map(r=>`<g class="roomg" data-id="${r.id}"><rect class="room" x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${r.h-2}" rx="3"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2-8}">${r.name}</text></g>`).join('');
-  const fx = `
-    <rect class="fx" x="112" y="58" width="76" height="26" rx="6"/><circle class="fx" cx="125" cy="52" r="3"/><circle class="fx" cx="150" cy="52" r="3"/><circle class="fx" cx="175" cy="52" r="3"/>
-    <rect class="fx" x="20" y="160" width="54" height="16" rx="2"/><circle class="fx" cx="36" cy="168" r="4"/><circle class="fx" cx="56" cy="168" r="4"/>
-    <rect class="fx" x="106" y="160" width="14" height="22" rx="3"/><rect class="fx" x="126" y="160" width="14" height="22" rx="3"/><rect class="fx" x="146" y="160" width="14" height="22" rx="3"/>
-    <rect class="fx" x="186" y="150" width="20" height="36" rx="1"/><rect class="fx" x="210" y="150" width="20" height="36" rx="1"/><rect class="fx" x="234" y="150" width="20" height="36" rx="1"/><rect class="fx" x="258" y="150" width="20" height="36" rx="1"/>
-    <rect class="fx" x="220" y="56" width="22" height="12" rx="2"/><rect class="fx" x="250" y="56" width="22" height="12" rx="2"/><rect class="fx" x="220" y="74" width="22" height="12" rx="2"/><rect class="fx" x="250" y="74" width="22" height="12" rx="2"/>
-    <rect class="fx" x="22" y="66" width="50" height="12" rx="6"/>
-    <line class="door" x1="40" y1="95" x2="58" y2="95"/><line class="door" x1="120" y1="95" x2="138" y2="95"/><line class="door" x1="205" y1="30" x2="205" y2="48"/><line class="door" x1="95" y1="40" x2="95" y2="58"/><line class="door" x1="170" y1="140" x2="170" y2="158"/>
-    <line class="door" x1="0" y1="20" x2="0" y2="44" style="stroke:#ACE5CC;stroke-width:4"/>`;
-  return `<svg viewBox="-2 -2 304 204" role="img" aria-label="مخطط المحطة">${rooms}${fx}</svg>`;
-}
-function openLocate(step){
-  const q = QOF(step);
-  $('#lNum').textContent = `${STAGES[step.stage].name} • مخطط المحطة`;
-  $('#lchar').src = CHARS.pin.img;
-  $('#lmsg').innerHTML = `<b>${q.locate.prompt}</b> راقب المخطط زين واضغط الغرفة اللي فيها التسرب.`;
-  $('#lresult').innerHTML = '';
-  $('#plan').innerHTML = `<div class="clue"><img src="${CHARS.drop.img}" alt=""><div><b>الدليل:</b> ${q.locate.clue||''}</div></div>` + planSVG();
-  // تلميح بصري خفيف: قطرات تتساقط وبقعة ماء في الغرفة الصحيحة
-  { const r=PLAN_ROOMS.find(x=>x.id===q.locate.target); const tg=document.querySelector(`#plan .roomg[data-id="${q.locate.target}"]`);
-    const hx=r.x+r.w*0.72, hy=r.y+r.h*0.42;
-    tg.insertAdjacentHTML('beforeend', `<g class="hint" pointer-events="none"><ellipse class="puddle" cx="${hx}" cy="${hy+30}" rx="11" ry="4"/><circle class="hint-drop" cx="${hx}" cy="${hy}" r="2.4"/><circle class="hint-drop" cx="${hx-3}" cy="${hy}" r="2"/><circle class="hint-drop" cx="${hx+3}" cy="${hy}" r="2"/></g>`); }
-  let answered = false;
-  document.querySelectorAll('#plan .roomg').forEach(g=> g.onclick = ()=>{
-    if (answered) return; answered = true;
-    const ok = g.dataset.id === q.locate.target;
-    g.querySelector('.room').classList.add(ok?'hit':'miss');
-    document.querySelectorAll('#plan .hint').forEach(h=>h.remove());
-    const tg = document.querySelector(`#plan .roomg[data-id="${q.locate.target}"]`); tg.querySelector('.room').classList.add('hit');
-    const r = PLAN_ROOMS.find(x=>x.id===q.locate.target);
-    tg.insertAdjacentHTML('beforeend', `<image class="pulse-drop" href="assets/icons/drop_ic.png" x="${r.x+r.w/2-14}" y="${r.y+8}" width="28" height="28"/>`);
-    G.located = ok; if (ok){ G.pts += LOCATE_PTS; floatDelta('+'+AR(LOCATE_PTS)+' نقطة','plus'); }
-    hud(); save();
-    const next = G.steps[G.step+1];
-    $('#lresult').innerHTML = `
-      <div class="char sm"><img src="${CHARS.pin.img}" alt=""><div class="bubble"><b>${ok?'حدّدت الموقع بدقة! '+(q.locate.fixture||'')+' — سهّلت المهمة على فريق صيانة المحطة.':'الموقع الصحيح: '+r.name+' ('+(q.locate.fixture||'')+'). المرة الجاية راقب القطرات على المخطط.'}</b></div></div>
-      <div class="mt"><span class="effect ${ok?'plus':'minus'}">${ok?'+'+AR(LOCATE_PTS)+' نقطة':'٠ نقطة'}</span></div>
-      <button class="btn block mt" id="locNext"><img class="ic" src="assets/icons/${!next?'wallet':next.type==='pipe'?'flip_ic':'btn_play'}.png" alt="">${!next?'إغلاق الحسابات':next.type==='pipe'?'وصّل الموية لهذه المحطة':'السؤال التالي'}</button>`;
-    $('#locNext').onclick = advance;
-    $('#lresult').scrollIntoView({behavior:'smooth',block:'nearest'});
-  });
-  show('s-locate');
-}
-$('#locMap').onclick = backToMap;
-
-/* ============ بازل المواسير ============ */
+/* ============ بازل مبسّط: مسار واحد بلا كتل ولا مؤقّت ============ */
 const U=1,Rr=2,D=4,L=8; const DIRS=[[U,-1,0],[Rr,0,1],[D,1,0],[L,0,-1]]; const OPP={1:4,2:8,4:1,8:2}; const rotCW=m=>((m<<1)|(m>>3))&15;
-function gen(lv){
-  for (let attempt=0; attempt<200; attempt++){
-    const {rows,cols}=lv; const N=rows*cols; const id=(r,c)=>r*cols+c; const blocked=new Set();
-    const edge=[]; for(let r=0;r<rows;r++){edge.push([r,0]);edge.push([r,cols-1]);} for(let c=1;c<cols-1;c++){edge.push([0,c]);edge.push([rows-1,c]);}
-    const [sr,sc]=edge[Math.floor(Math.random()*edge.length)]; const src=id(sr,sc);
-    while(blocked.size<lv.blocks){ const b=Math.floor(Math.random()*N); if(b!==src && Math.abs(Math.floor(b/cols)-sr)+Math.abs(b%cols-sc)>1) blocked.add(b); }
-    const far=[]; for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ const k=id(r,c); if(k===src||blocked.has(k))continue; if(Math.abs(r-sr)+Math.abs(c-sc)>=Math.floor((rows+cols)/2)-1) far.push(k); }
-    const sinks=[]; let guard=0;
-    while(sinks.length<lv.sinks && guard++<500){ const k=far[Math.floor(Math.random()*far.length)]; if(k==null)break; if(sinks.includes(k))continue; if(sinks.some(s=>Math.abs(Math.floor(s/cols)-Math.floor(k/cols))+Math.abs(s%cols-k%cols)<2))continue; sinks.push(k); }
-    if(sinks.length<lv.sinks) continue;
-    const adj=Array.from({length:N},()=>[]); const seen=new Uint8Array(N); const stack=[src]; seen[src]=1;
-    while(stack.length){ const cur=stack[stack.length-1]; const r=Math.floor(cur/cols),c=cur%cols; const nb=[];
-      DIRS.forEach(([d,dr,dc])=>{ const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=rows||nc>=cols)return; const k=id(nr,nc); if(blocked.has(k)||seen[k])return; nb.push([k,d]); });
-      if(!nb.length){stack.pop();continue;} const [k,d]=nb[Math.floor(Math.random()*nb.length)]; seen[k]=1; adj[cur].push([k,d]); adj[k].push([cur,OPP[d]]); stack.push(k); }
-    if(sinks.some(s=>!seen[s])) continue;
-    const keep=new Set([src,...sinks]); let changed=true;
-    while(changed){ changed=false; for(let k=0;k<N;k++){ if(keep.has(k)||!seen[k])continue; if(adj[k].length===1){ const [o]=adj[k][0]; adj[o]=adj[o].filter(e=>e[0]!==k); adj[k]=[]; seen[k]=0; changed=true; } } }
-    const sol=new Uint8Array(N); for(let k=0;k<N;k++) adj[k].forEach(([o,d])=>sol[k]|=d);
-    if(sol[src]===0) continue;
-    const decoys=[3,6,12,9,5,10,7,14,13,11]; const cells=[];
-    for(let k=0;k<N;k++){ let type='pipe', mask=sol[k];
-      if(k===src)type='src'; else if(sinks.includes(k))type='sink'; else if(blocked.has(k))type='block'; else if(!mask){ mask=decoys[Math.floor(Math.random()*decoys.length)]; }
-      let cur=mask; if(type==='pipe'){ const t=Math.floor(Math.random()*4); for(let i=0;i<t;i++)cur=rotCW(cur); }
-      cells.push({type,sol:mask,mask:cur,sinkIdx:sinks.indexOf(k),icon:['desk','bus','tree','house'][Math.floor(Math.random()*4)]}); }
-    const st={lv,rows,cols,cells,src,sinks,started:false,taps:0,secs:0,leakTicks:0,lost:0,everLeaked:false,won:false,leaks:0,served:0};
-    if(evaluate(st).win){ const i=cells.findIndex((c,k)=>c.type==='pipe'&&sol[k]&&sol[k]!==15&&!(sol[k]===5||sol[k]===10)); if(i>=0)cells[i].mask=rotCW(cells[i].mask); else continue; }
-    return st;
+const PIPE_LEVELS=[{n:3,len:4,icon:'ntsc_hq',name:'المقر'},{n:3,len:5,icon:'bus',name:'مركز الحافلات'},{n:3,len:5,icon:'train',name:'القطار'},{n:4,len:6,icon:'ship',name:'الميناء'},{n:4,len:7,icon:'plane',name:'المطار'}];
+let S=null, rotCount=[];
+function genPath(lv){
+  for(let t=0;t<500;t++){
+    const n=lv.n; const N=n*n;
+    // مسار ذاتي التجنب من خلية حافة إلى خلية أخرى بطول len
+    const edge=[]; for(let r=0;r<n;r++)for(let c=0;c<n;c++) if(r===0||c===0||r===n-1||c===n-1) edge.push(r*n+c);
+    let cur=edge[Math.floor(Math.random()*edge.length)]; const path=[cur]; const used=new Set([cur]);
+    while(path.length<lv.len){
+      const r=Math.floor(cur/n),c=cur%n; const nb=[];
+      DIRS.forEach(([d,dr,dc])=>{ const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=n||nc>=n)return; const k=nr*n+nc; if(!used.has(k)) nb.push(k); });
+      if(!nb.length) break;
+      cur=nb[Math.floor(Math.random()*nb.length)]; path.push(cur); used.add(cur);
+    }
+    if(path.length<lv.len) continue;
+    const src=path[0], sink=path[path.length-1];
+    if(Math.abs(Math.floor(src/n)-Math.floor(sink/n))+Math.abs(src%n-sink%n)<2) continue;
+    const sol=new Array(N).fill(0);
+    for(let i=0;i<path.length-1;i++){ const a=path[i],b=path[i+1]; const dr=Math.floor(b/n)-Math.floor(a/n), dc=b%n-a%n; const d=DIRS.find(x=>x[1]===dr&&x[2]===dc)[0]; sol[a]|=d; sol[b]|=OPP[d]; }
+    const cells=[];
+    for(let k=0;k<N;k++){
+      let type = k===src?'src' : k===sink?'sink' : sol[k]?'pipe':'empty';
+      let mask=sol[k];
+      if(type==='pipe'){ const t=1+Math.floor(Math.random()*3); for(let i=0;i<t;i++) mask=rotCW(mask); if(mask===sol[k]) mask=rotCW(mask); }
+      cells.push({type,sol:sol[k],mask});
+    }
+    return {lv,n,cells,src,sink,taps:0,won:false,started:Date.now()};
   }
   return null;
 }
 function evaluate(st){
-  const {rows,cols,cells,src}=st; const N=rows*cols; const wet=new Uint8Array(N); const leaks=[]; const q=[src]; wet[src]=1;
-  while(q.length){ const k=q.shift(); const r=Math.floor(k/cols),c=k%cols; const m=cells[k].mask;
-    DIRS.forEach(([d,dr,dc])=>{ if(!(m&d))return; const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=rows||nc>=cols){leaks.push([k,d]);return;}
-      const nk=nr*cols+nc; const n=cells[nk]; if(n.type==='block'||!(n.mask&OPP[d])){leaks.push([k,d]);return;} if(!wet[nk]){wet[nk]=1;q.push(nk);} }); }
-  const served=st.sinks.filter(s=>wet[s]).length;
-  return {wet,leaks,served,win:served===st.sinks.length&&leaks.length===0};
+  const {n,cells,src}=st; const wet=new Uint8Array(n*n); const q=[src]; wet[src]=1; let leaks=0;
+  while(q.length){ const k=q.shift(); const r=Math.floor(k/n),c=k%n; const m=cells[k].mask;
+    DIRS.forEach(([d,dr,dc])=>{ if(!(m&d))return; const nr=r+dr,nc=c+dc; if(nr<0||nc<0||nr>=n||nc>=n){leaks++;return;} const nk=nr*n+nc; const nb=cells[nk]; if(nb.type==='empty'||!(nb.mask&OPP[d])){leaks++;return;} if(!wet[nk]){wet[nk]=1;q.push(nk);} }); }
+  return {wet, leaks, win: !!wet[st.sink] && leaks===0};
 }
 function pipeSVG(mask){ let p=''; if(mask&U)p+='M50 50 V0 '; if(mask&Rr)p+='M50 50 H100 '; if(mask&D)p+='M50 50 V100 '; if(mask&L)p+='M50 50 H0 '; return `<path class="pipe-out" d="${p}"/><path class="pipe-in" d="${p}"/>`; }
-function cellSVG(cell, lvl){
-  if(cell.type==='block') return `<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="6" class="parcel"/><path d="M6 40 H94 M60 6 V94" class="parcel" stroke-dasharray="3 3"/></svg><img class="tileimg" src="assets/icons/${cell.icon}.png" alt="">`;
+function cellSVG(cell){
+  if(cell.type==='empty') return `<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="8" fill="none" stroke="#ACE5CC" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
   if(cell.type==='src') return `<svg viewBox="0 0 100 100">${pipeSVG(cell.mask)}<rect x="20" y="20" width="60" height="60" rx="14" class="tank"/></svg><img class="tileimg src" src="assets/icons/drop_ic.png" alt=""><div class="lbl" style="color:#fff">الخزان</div>`;
-  if(cell.type==='sink') return `<svg viewBox="0 0 100 100">${pipeSVG(cell.mask)}<circle cx="50" cy="46" r="27" fill="#F3FAF6" stroke="#ACE5CC" stroke-width="2"/></svg><img class="tileimg" src="assets/icons/${lvl.sinkIcons[cell.sinkIdx]||'house'}.png" alt=""><div class="lbl">${lvl.sinkNames[cell.sinkIdx]||'حي'}</div>`;
-  return `<svg viewBox="0 0 100 100"><g class="rot">${pipeSVG(cell.sol||cell.mask)}</g></svg>`;
+  if(cell.type==='sink') return `<svg viewBox="0 0 100 100">${pipeSVG(cell.mask)}<circle cx="50" cy="46" r="27" fill="#F3FAF6" stroke="#ACE5CC" stroke-width="2"/></svg><img class="tileimg" src="assets/icons/${S.lv.icon}.png" alt=""><div class="lbl">${S.lv.name}</div>`;
+  return `<svg viewBox="0 0 100 100"><g class="rot">${pipeSVG(cell.sol)}</g></svg>`;
 }
-let rotCount=[];
 function renderBoard(){
-  const b=$('#board'); b.style.gridTemplateColumns=`repeat(${S.cols},1fr)`; b.style.width=Math.min(520, window.innerWidth-40)+'px'; b.innerHTML=''; rotCount=new Array(S.cells.length).fill(0);
-  S.cells.forEach((cell,k)=>{ const el=document.createElement('div'); el.setAttribute('role','button'); el.tabIndex=0; el.className='cell '+cell.type; el.dataset.k=k; el.innerHTML=cellSVG(cell,S.lv);
+  const b=$('#board'); b.style.gridTemplateColumns=`repeat(${S.n},1fr)`; b.style.width=Math.min(300, window.innerWidth-48)+'px'; b.innerHTML=''; rotCount=new Array(S.cells.length).fill(0);
+  S.cells.forEach((cell,k)=>{ const el=document.createElement('div'); el.setAttribute('role','button'); el.className='cell '+cell.type; el.dataset.k=k; el.innerHTML=cellSVG(cell);
     if(cell.type==='pipe'){ let m=cell.sol,t=0; while(m!==cell.mask&&t<4){m=rotCW(m);t++;} rotCount[k]=t; el.querySelector('.rot').style.transform=`rotate(${t*90}deg)`; el.onclick=()=>tap(k); }
     b.appendChild(el); });
   paint();
 }
-function paint(){
-  const ev=evaluate(S);
-  document.querySelectorAll('.cell').forEach(el=>{ const k=+el.dataset.k; el.classList.toggle('wet',!!ev.wet[k]); el.querySelectorAll('.leakdot').forEach(x=>x.remove()); });
-  ev.leaks.forEach(([k,d])=>{ const el=document.querySelector(`.cell[data-k="${k}"]`); const dot=document.createElement('span'); dot.className='leakdot';
-    dot.style.cssText={1:'top:2px;left:calc(50% - 7px)',2:'right:2px;top:calc(50% - 7px)',4:'bottom:2px;left:calc(50% - 7px)',8:'left:2px;top:calc(50% - 7px)'}[d]; el.appendChild(dot); });
-  S.leaks=ev.leaks.length; S.served=ev.served; pipeStats();
-  if(ev.win && !S.won){ S.won=true; stopTimer(); setTimeout(pipeWon,500); }
-  return ev;
+function paint(){ const ev=evaluate(S); document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('wet',!!ev.wet[+el.dataset.k])); if(ev.win&&!S.won){ S.won=true; setTimeout(pipeWon,400); } }
+function tap(k){ if(S.won) return; S.cells[k].mask=rotCW(S.cells[k].mask); S.taps++; rotCount[k]++; document.querySelector(`.cell[data-k="${k}"] .rot`).style.transform=`rotate(${rotCount[k]*90}deg)`; paint(); }
+function openPipe(i){
+  const lv=PIPE_LEVELS[i]; S=genPath(lv); S.lvlIdx=i;
+  $('#pNum').textContent=`${STAGES[i].name} • شبكة ${AR(lv.n)}×${AR(lv.n)}`;
+  $('#pipeDone').innerHTML=''; $('#pipeCtl').hidden=false; $('#pmsg').textContent = i===0 ? 'لفّ المواسير بالضغط عليها حتى يوصل الماء من الخزان إلى المحطة. الخلايا المنقّطة فاضية.' : 'نفس الفكرة: وصّل الخزان بالمحطة.';
+  renderBoard(); show('s-pipe');
 }
-function pipeStats(){
-  $('#psLeakV').textContent=AR(S.leaks); $('#psLeak').classList.toggle('warn',S.leaks>0); $('#psLeak img').src=`assets/icons/${S.leaks?'drop_ic':'check'}.png`;
-  $('#psServed').textContent=`${AR(S.served)}/${AR(S.sinks.length)}`; $('#psLost').textContent=AR(S.lost);
-}
-function tap(k){
-  if(S.won) return; const cell=S.cells[k]; cell.mask=rotCW(cell.mask); S.taps++;
-  rotCount[k]++; document.querySelector(`.cell[data-k="${k}"] .rot`).style.transform=`rotate(${rotCount[k]*90}deg)`;
-  if(!S.started){ S.started=true; startTimer(); }
-  const before=S.served; const ev=paint(); if(ev.served>before && !ev.win) say('drop', PIPE_MSGS.progress[Math.floor(Math.random()*PIPE_MSGS.progress.length)]);
-}
-function startTimer(){ stopTimer(); timer=setInterval(()=>{ S.secs++; if(S.leaks>0){ S.everLeaked=true; S.leakTicks++;
-  if(S.leakTicks%2===0 && S.lost<PIPE_MAX_LOSS && G.wallet>0){ S.lost++; G.wallet--; G.pipeLost++; hud(); pipeStats(); }
-  if(S.secs%6===0) say('drop', PIPE_MSGS.leak[Math.floor(Math.random()*PIPE_MSGS.leak.length)]); } },1000); }
-function stopTimer(){ clearInterval(timer); timer=null; }
-function say(who,txt){ $('#pchar').src=CHARS[who].img; $('#pmsg').textContent=txt; }
-function openPipe(lvlIdx){
-  const lv=PIPE_LEVELS[lvlIdx]; S=gen(lv)||gen(lv); S.lvlIdx=lvlIdx;
-  $('#pNum').textContent=`${STAGES[lvlIdx].name} • شبكة ${AR(lv.rows)}×${AR(lv.cols)}`;
-  $('#pInfo').textContent=`${AR(lv.sinks)} ${lv.sinks>1?'مصبّات':'مصبّ'} • +${AR(PIPE_WIN_CLEAN)} بلا تسرب`;
-  say('flip', PIPE_MSGS.start[lvlIdx]); renderBoard(); show('s-pipe');
-}
-$('#btnReshuffle').onclick=()=>{ if(!S) return; stopTimer(); openPipe(S.lvlIdx); };
-$('#pipeMap').onclick=()=>{ stopTimer(); backToMap(); };
-window.addEventListener('resize',()=>{ if(S&&$('#s-pipe').classList.contains('active')) $('#board').style.width=Math.min(520, window.innerWidth-40)+'px'; });
 function pipeWon(){
-  const pts=S.everLeaked?PIPE_WIN_LEAKY:PIPE_WIN_CLEAN; G.pipePts+=pts; G.puzzles[S.lvlIdx]={pts,lost:S.lost,secs:S.secs,taps:S.taps,clean:!S.everLeaked}; hud(); save();
-  floatDelta('+'+AR(pts)+' نقطة','plus');
-  const next=G.steps[G.step+1];
-  $('#pipecard').innerHTML=`
-    <div class="tag">${STAGES[S.lvlIdx].name} • وصّل الموية</div>
-    <h2 style="font-size:22px;margin-top:4px">${S.everLeaked ? 'وصل الماء! بس التسرب كلّفك شوي' : PIPE_MSGS.win[S.lvlIdx%PIPE_MSGS.win.length]}</h2>
-    <div class="char" style="text-align:right;margin-top:12px"><img src="${S.everLeaked?'assets/drop.png':'assets/loop.png'}" alt="" style="${S.everLeaked?'':'width:120px;height:120px'}"><div class="bubble">وصل الماء لـ${AR(S.sinks.length)} ${S.sinks.length>1?'مصبّات':'مصبّ'} خلال ${AR(S.secs)} ثانية و${AR(S.taps)} لفة.${S.everLeaked?` التسرب سحب ${AR(S.lost)} لتر من محفظتك.`:' ولا قطرة ضاعت!'}</div></div>
-    <div class="scorebox"><div><b>+${AR(pts)}</b><span>نقاط التوصيل</span></div><div><b>${sign(-S.lost)}</b><span>لتر من المحفظة</span></div><div><b>${AR(G.wallet)}</b><span>رصيدك الآن</span></div></div>
-    <button class="btn block mt2" id="pipeNext"><img class="ic" src="assets/icons/${!next?'wallet':'btn_play'}.png" alt="">${!next?'إغلاق الحسابات':'المحطة التالية: '+STAGES[next.stage].name}</button>`;
-  $('#pipeNext').onclick=advance; show('s-pipedone');
+  G.pts+=PUZZLE_PTS; G.puzzles[S.lvlIdx]={ok:true,taps:S.taps,secs:Math.round((Date.now()-S.started)/1000)}; hud(); save(); floatDelta('+'+AR(PUZZLE_PTS)+' نقطة','plus');
+  $('#pipeCtl').hidden=true; const next=G.steps[G.step+1];
+  const fb=document.createElement('div'); fb.className='fbinline'; fb.innerHTML=`<div class="head"><img src="assets/loop.png" alt=""><b>وصل الماء! <span class="chip" style="color:var(--navy);background:#fff">+${AR(PUZZLE_PTS)} نقاط</span></b></div><div class="fact">${AR(S.taps)} لفة خلال ${AR(Math.round((Date.now()-S.started)/1000))} ثانية.</div>`;
+  $('#pipeDone').appendChild(fb); armNext(fb, next? 'المحطة التالية: '+STAGES[next.stage].name : 'كشف الرحلة', next?'btn_play':'wallet');
 }
+function pipeSkip(){
+  if(S.won) return;
+  G.pts=Math.max(0,G.pts+SKIP_PTS); G.puzzles[S.lvlIdx]={ok:false}; S.won=true; hud(); save(); floatDelta(sign(SKIP_PTS)+' نقاط','minus');
+  $('#pipeCtl').hidden=true; const next=G.steps[G.step+1];
+  const fb=document.createElement('div'); fb.className='fbinline bad'; fb.innerHTML=`<div class="head"><img src="assets/drop.png" alt=""><b>تخطّيت البازل <span class="chip" style="color:var(--navy);background:#fff">−٥ نقاط</span></b></div><div class="fact">المحطة بقيت بلا ماء هذه المرة.</div>`;
+  $('#pipeDone').appendChild(fb); armNext(fb, next? 'المحطة التالية: '+STAGES[next.stage].name : 'كشف الرحلة', next?'btn_play':'wallet');
+}
+$('#btnSkip').onclick=pipeSkip;
+$('#pipeMap').onclick=backToMap;
+window.addEventListener('resize',()=>{ if(S&&$('#s-pipe').classList.contains('active')) $('#board').style.width=Math.min(300, window.innerWidth-48)+'px'; });
 
 /* ============ النهاية ============ */
 function finish(){
-  if (!G.done){ G.pts += 20; G.done = true; G.final = G.wallet + G.pts + G.pipePts; save();
-    const res = store.get('results')||[];
-    res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,round:R().id,answers:G.answers.map(a=>a&&a.correct),wallet:G.wallet,secs:Math.round((Date.now()-G.startedAt)/1000)});
-    store.set('results',res); }
+  clearTimeout(autoT);
+  if (!G.done){ G.pts += DONE_BONUS; G.done = true; G.final = G.pts; G.secs=Math.round((Date.now()-G.startedAt)/1000); save();
+    const res = store.get('results')||[]; res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,answers:G.answers.map(a=>a&&a.correct),secs:G.secs}); store.set('results',res); }
   renderMap();
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
-  const diff=G.wallet-G.pred;
-  $('#predNote').textContent=`توقعت ${AR(G.pred)} لترًا وبقي معك ${AR(G.wallet)} لترًا${diff===0?' — توقع دقيق!':diff>0?' — أحسن من توقعك بـ'+AR(diff)+' لتر':' — أقل من توقعك بـ'+AR(-diff)+' لتر'}. كل لتر متبقٍ = نقطة ترتيب.`;
-  $('#btnOtherLbl').textContent = ROUNDS[(G.round+1)%ROUNDS.length].name + ' — أسئلة جديدة';
+  $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. تذكرة الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
   renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); renderSources(); show('s-end');
 }
 function renderStatement(){
-  const qs=R().questions; const rows=[]; rows.push(['الإيداع الافتتاحي','٢٠٠ لتر']);
-  qs.forEach((q,i)=>{ const a=G.answers[i]; if(a&&a.liters) rows.push([`${q.title} — ${a.chosenText}`, `${sign(a.liters)} لتر`]); });
-  if (G.pipeLost) rows.push(['تسربات شبكات المواسير', `${sign(-G.pipeLost)} لتر`]);
-  rows.push(['المتبقي في المحفظة', `${AR(G.wallet)} لترًا`]);
-  const k=G.answers.filter((a,i)=>a&&qs[i].type==='knowledge');
-  rows.push([`${AR(k.filter(a=>a.correct).length)} إجابات معرفية صحيحة${k.filter(a=>!a.correct).length?` و${AR(k.filter(a=>!a.correct).length)} خاطئة`:''}`, `${sign(k.reduce((s,a)=>s+a.points,0))} نقطة`]);
-  rows.push([`فرص إعادة الاستخدام (${AR(G.reuse)} من ٢)`, `${sign(G.reuse*25)} نقطة`]);
-  rows.push(['الإبلاغ عن التسرب', `${sign(G.leakReported?15:0)} نقطة`]);
-  rows.push(['مهمة إضافية: تحديد موقع التسرب على المخطط', `${sign(G.located?LOCATE_PTS:0)} نقطة`]);
-  const dev=G.answers[9]; rows.push(['ري المطار', `${sign(dev&&dev.points||0)} نقطة`]);
-  rows.push(['سلسلة المعرفة', `${sign(G.streakBonus?10:0)} نقطة`]);
-  const clean=G.puzzles.filter(p=>p&&p.clean).length;
-  rows.push([`توصيل الموية لخمس محطات (${AR(clean)} بلا تسرب)`, `${sign(G.pipePts)} نقطة`]);
-  rows.push(['إكمال الرحلة','+٢٠ نقطة']);
+  const qs=R().questions; const rows=[['تذكرة الرحلة','٢٠٠ لتر افتراضي']];
+  const k=G.answers.filter(a=>a); const kp=qs.filter((q,i)=>G.answers[i]&&G.answers[i].correct&&!q.loop).reduce((s,q)=>s+q.pts,0);
+  rows.push([`${AR(k.filter((a,i)=>a.correct && !qs[G.answers.indexOf(a)]?.loop).length)} إجابات تحليل صحيحة`, `+${AR(kp)} نقطة`]);
+  const lp=qs.filter((q,i)=>q.loop&&G.answers[i]&&G.answers[i].correct).reduce((s,q)=>s+q.pts,0);
+  rows.push([`مهمتا لوب (${AR(G.loopOK)} من ٢)`, `+${AR(lp)} نقطة`]);
+  rows.push(['سلسلة ذهبية', `+${AR(G.streakBonus?STREAK_BONUS:0)} نقطة`]);
+  const ok=G.puzzles.filter(p=>p&&p.ok).length, sk=G.puzzles.filter(p=>p&&!p.ok).length;
+  rows.push([`توصيل الموية (${AR(ok)} من ٥${sk?`، تخطّيت ${AR(sk)}`:''})`, `${sign(ok*PUZZLE_PTS+sk*SKIP_PTS)} نقطة`]);
+  rows.push(['إتمام المحطات الخمس', `+${AR(DONE_BONUS)} نقطة`]);
   $('#tab-stmt').innerHTML=`<table class="stmt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr class="total"><td>النتيجة النهائية</td><td>${AR(G.final)} من ${AR(MAX())}</td></tr></table>
   <p class="small muted mt">${G.official?'محاولة رسمية — تدخل في متوسط الإدارة.':'محاولة إضافية — خارج الترتيب الرسمي.'}</p>`;
 }
 function renderBadges(){
   const top=leaderboard()[0];
   const B=[
-    {ic:'drop_ic',n:'دروب بوس',d:'العلامة الكاملة '+AR(MAX()),on:G.final>=MAX()},
-    {ic:'pin_ic',n:'خبير المعرفة',d:'خمس إجابات معرفية صحيحة',on:G.correctK>=5},
-    {ic:'flip_ic',n:'لوب ماستر',d:'إعادة الاستخدام مرتين',on:G.reuse>=2},
-    {ic:'star',n:'دقة موقع',d:'رصد تجمّع الماء وتحديد موقعه',on:G.located},
-    {ic:'tree',n:'مهندس الشبكة',d:'خمس شبكات بلا أي تسرب',on:G.puzzles.filter(p=>p&&p.clean).length===5},
-    {ic:'plane',n:'كابتن الرحلة',d:'إنهاء المحطات الخمس',on:true},
-    {ic:'medal',n:'سلسلة ذهبية',d:'ثلاث إجابات معرفية متتالية',on:G.streakBonus},
+    {ic:'award',n:'دروب بوس',d:'العلامة الكاملة '+AR(MAX()),on:G.final>=MAX()},
+    {ic:'casefile',n:'محقق دقيق',d:'الأسئلة العشرة كلها صحيحة',on:G.correctK>=10},
+    {ic:'recycle',n:'لوب ماستر',d:'مهمتا إعادة الاستخدام',on:G.loopOK>=2},
+    {ic:'recorder',n:'مهندس الشبكة',d:'خمسة بازلات بلا تخطّي',on:G.puzzles.filter(p=>p&&p.ok).length===5},
+    {ic:'jacket',n:'كابتن الرحلة',d:'إنهاء المحطات الخمس',on:true},
+    {ic:'stopwatch',n:'سلسلة ذهبية',d:'ثلاث إجابات صحيحة متتالية',on:G.streakBonus},
     {ic:'trophy',n:'أسطورة الماء',d:'المركز الأول عند الإقفال',on:top&&top.me},
   ];
   G.badges=B.filter(b=>b.on).map(b=>b.n);
   const earned=B.filter(b=>b.on);
-  $('#finalBadges').innerHTML = earned.length ? earned.map(b=>`<div class="bf"><img src="assets/icons/${b.ic}.png" alt=""><span>${b.n}</span></div>`).join('') : '<div class="none">لا شارات هذه المرة — الجولة الجاية أقرب!</div>';
+  $('#finalBadges').innerHTML = earned.length ? earned.map(b=>`<div class="bf"><img src="assets/icons/${b.ic}.png" alt=""><span>${b.n}</span></div>`).join('') : '<div class="none">لا شارات هذه المرة.</div>';
   $('#tab-badges').innerHTML=`<div class="badges">${B.map(b=>`<div class="badge-i ${b.on?'on':'off'}"><img src="assets/icons/${b.ic}.png" alt=""><b>${b.n}</b><span>${b.d}</span></div>`).join('')}</div>`;
 }
 function leaderboard(){
   const mine=(store.get('results')||[]).filter(r=>r.official).map(r=>({name:r.nick,dept:r.dept,pts:r.pts,me:r.nick===G.nick&&r.date===G.date}));
-  const all=[...SAMPLE_LEADERS.map(x=>({...x, pts:x.pts+(MAX()-R().maxScore)-10})), ...mine];
+  const all=[...SAMPLE_LEADERS.map(x=>({...x})), ...mine];
   if(!mine.some(m=>m.me)) all.push({name:G.nick,dept:G.dept,pts:G.final,me:true,training:!G.official});
   return all.sort((a,b)=>b.pts-a.pts);
 }
@@ -632,7 +514,7 @@ function renderLeaderboard(){
   const dAvg=Object.entries(depts).map(([d,a])=>({d,avg:Math.round(a.reduce((s,v)=>s+v,0)/a.length)})).sort((a,b)=>b.avg-a.avg);
   $('#tab-lb').innerHTML=`
     <div class="char sm" style="margin-bottom:10px"><img src="${CHARS.pin.img}" alt=""><div class="bubble" style="font-size:14px"><b>وينك على الرادار؟</b> أنت في المرتبة <b class="kufi">${AR(meIdx+1)}</b>${meIdx>0?` والفارق مع المركز الأعلى <b class="kufi">${AR(top-lb[meIdx].pts)}</b> نقطة`:' — أنت في القمة!'}${lb[meIdx].training?' (غير محسوبة في الترتيب)':''}</div></div>
-    <h3 style="font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:6px"><img src="assets/icons/radar_ic.png" alt="" style="width:28px;height:28px">الأعلى نقاطًا</h3>
+    <h3 style="font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:6px"><img src="assets/icons/tablet.png" alt="" style="width:30px;height:30px">الأعلى نقاطًا</h3>
     <table class="lb"><tr><th>#</th><th>الاسم المستعار</th><th>الإدارة</th><th style="text-align:left">النقاط</th></tr>
     ${lb.slice(0,10).map((x,i)=>`<tr class="${x.me?'me':''}"><td class="rank">${AR(i+1)}</td><td>${esc(x.name)}${x.me?' <span style="font-size:11px;color:#0E7A5C;font-weight:700">● أنت على الرادار</span>':''}</td><td class="small">${esc(x.dept)}</td><td class="pts">${AR(x.pts)}</td></tr>`).join('')}</table>
     ${tie?`<div class="card water mt"><b class="kufi">تعادل! سؤال فاصل</b><div id="tieQ" class="mt"></div></div>`:''}
@@ -646,85 +528,67 @@ function renderLeaderboard(){
 function renderOrg(){
   const res=store.get('results')||[]; const qs=R().questions; const n=res.length, off=res.filter(r=>r.official).length;
   const avg=n?Math.round(res.reduce((s,r)=>s+r.pts,0)/n):0; const secs=n?Math.round(res.reduce((s,r)=>s+(r.secs||0),0)/n):0;
-  const diff=qs.map((q,i)=>{ const rs=res.filter(r=>r.round===R().id&&r.answers&&r.answers[i]!=null); const ok=rs.filter(r=>r.answers[i]).length; return {n:q.n,t:q.title,p:rs.length?Math.round(ok/rs.length*100):0}; });
+  const diff=qs.map((q,i)=>{ const rs=res.filter(r=>r.answers&&r.answers[i]!=null); const ok=rs.filter(r=>r.answers[i]).length; return {n:q.n,t:q.title,p:rs.length?Math.round(ok/rs.length*100):0}; });
   $('#tab-org').innerHTML=`<p class="small muted">بيانات هذا الجهاز فقط.</p>
     <div class="orgstat"><div><b>${AR(n)}</b><span>جولات مكتملة</span></div><div><b>${AR(off)}</b><span>محاولات رسمية</span></div><div><b>${AR(avg)}</b><span>متوسط النقاط</span></div><div><b>${AR(Math.floor(secs/60))}:${AR(String(secs%60).padStart(2,'0'))}</b><span>متوسط زمن الجولة</span></div></div>
-    <h3 class="mt" style="font-size:15px">صعوبة الأسئلة</h3>
+    <h3 class="mt" style="font-size:15px">نسبة الإجابة الصحيحة من المحاولة الأولى</h3>
     ${diff.map(d=>`<div class="diff"><span style="min-width:130px" class="small">${AR(d.n)} • ${d.t}</span><div class="bar"><i style="width:${d.p}%;background:${d.p<50?'#D9534F':'#ACE5CC'}"></i></div><b class="kufi" style="min-width:40px;text-align:left">${AR(d.p)}٪</b></div>`).join('')}
     <button class="btn ghost sm mt" id="clearData">مسح بيانات هذا الجهاز</button>`;
   $('#clearData').onclick=()=>{ if(confirm('مسح كل النتائج المحفوظة على هذا الجهاز؟')){ Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k)); toast('تم المسح'); } };
 }
 function renderSources(){ const used=[...new Set(R().questions.map(q=>q.src))]; $('#srcList').innerHTML=used.map(k=>`<li>${SOURCES[k].n}<br><a href="${SOURCES[k].u}" target="_blank" rel="noopener" style="word-break:break-all;color:var(--navy)">${SOURCES[k].u}</a></li>`).join(''); }
 document.querySelectorAll('.tabs button').forEach(b=> b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); ['stmt','badges','lb','org'].forEach(t=> $('#tab-'+t).hidden=(t!==b.dataset.tab)); });
-/* ============ بطاقة النتيجة (صورة) ============ */
+
+/* ============ بطاقة النتيجة ============ */
 function loadImg(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 async function buildShareCard(){
-  try{ await Promise.all([document.fonts.load("800 90px 'Noto Sans Arabic'"), document.fonts.load("700 40px 'Noto Sans Arabic'"), document.fonts.load("500 36px 'Noto Sans Arabic'")]); }catch(e){}
-  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
-  x.direction='rtl';
-  // خلفية كحلية مع شبكة رملية رفيعة ومخططات أراضٍ
+  try{ await Promise.all([document.fonts.load("800 90px 'Noto Sans Arabic'"), document.fonts.load("500 36px 'Noto Sans Arabic'")]); }catch(e){}
+  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.direction='rtl';
   x.fillStyle='#004E44'; x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(172,229,204,.16)'; x.lineWidth=2; for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();} for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
-  let r=42; const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
-  x.strokeStyle='rgba(172,229,204,.28)'; for(let k=0;k<16;k++){ const px=rnd()*W,py=rnd()*H,pw=80+rnd()*160,ph=60+rnd()*120; x.save(); x.translate(px+pw/2,py+ph/2); x.rotate((rnd()*16-8)*Math.PI/180); rrect(x,-pw/2,-ph/2,pw,ph,8); x.stroke(); x.restore(); }
-  // الترويسة
-  x.textAlign='right'; x.fillStyle='#ACE5CC'; x.font="700 26px 'Noto Sans Arabic'"; x.direction='ltr'; x.textAlign='left'; x.fillText('NTSC / WATER YEAR 2027',70,96);
+  x.fillStyle='#ACE5CC'; x.font="700 26px 'Noto Sans Arabic'"; x.direction='ltr'; x.textAlign='left'; x.fillText('NTSC / WATER YEAR 2027',70,96);
   x.direction='rtl'; x.textAlign='right'; x.fillStyle='#F3FAF6'; x.font="800 64px 'Noto Sans Arabic'"; x.fillText('كل قطرة لها رحلة',W-70,112);
   x.fillStyle='#ACE5CC'; x.font="500 30px 'Noto Sans Arabic'"; x.fillText('المركز الوطني لسلامة النقل • عام المياه ٢٠٢٧',W-70,160);
-  // الشخصية
   const ch=await loadImg(CHARS[G.char].img); if(ch) x.drawImage(ch,40,250,440,440);
-  // الاسم والإدارة
   x.fillStyle='#F3FAF6'; x.font="800 58px 'Noto Sans Arabic'"; x.fillText(G.nick,W-70,300);
   x.fillStyle='#ACE5CC'; x.font="600 34px 'Noto Sans Arabic'"; x.fillText(G.dept,W-70,352);
-  // النتيجة
   x.fillStyle='#F3FAF6'; x.font="800 190px 'Noto Sans Arabic'"; x.fillText(AR(G.final),W-70,560);
   x.fillStyle='#ACE5CC'; x.font="700 36px 'Noto Sans Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`,W-70,615);
-  // المحفظة
   x.fillStyle='#ACE5CC'; rrect(x,W-70-470,660,470,86,22); x.fill();
   const wimg=await loadImg('assets/icons/wallet.png'); if(wimg) x.drawImage(wimg,W-70-470+18,668,70,70);
-  x.fillStyle='#003B34'; x.font="800 40px 'Noto Sans Arabic'"; x.fillText(`${AR(G.wallet)} لتر باقية في المحفظة`,W-70-30,718);
-  // الترتيب
+  x.fillStyle='#004E44'; x.font="800 40px 'Noto Sans Arabic'"; x.fillText('تذكرة ٢٠٠ لتر • أثر الماء',W-70-30,718);
   const lb=leaderboard(); const rank=lb.findIndex(v=>v.me)+1;
   x.fillStyle='#F3FAF6'; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`المرتبة ${AR(rank)} من ${AR(lb.length)}`,W-70,800);
-  // الشارات
-  const Bicons={'دروب بوس':'drop_ic','خبير المعرفة':'radar_ic','لوب ماستر':'recycle','دقة موقع':'star','مهندس الشبكة':'tree','كابتن الرحلة':'plane','سلسلة ذهبية':'medal','أسطورة الماء':'trophy'};
+  const Bicons={'دروب بوس':'award','محقق دقيق':'casefile','لوب ماستر':'recycle','مهندس الشبكة':'recorder','كابتن الرحلة':'jacket','سلسلة ذهبية':'stopwatch','أسطورة الماء':'trophy'};
   const badges=(G.badges||[]).slice(0,4);
   x.fillStyle='#ACE5CC'; x.font="700 30px 'Noto Sans Arabic'"; x.fillText('الشارات',W-70,880);
   const bw=(W-140-3*16)/4;
   for(let i=0;i<4;i++){ const bx=W-70-(i+1)*bw-i*16, by=905; x.fillStyle='rgba(255,255,255,.08)'; rrect(x,bx,by,bw,200,22); x.fill();
     if(badges[i]){ const im=await loadImg(`assets/icons/${Bicons[badges[i]]||'medal'}.png`); if(im) x.drawImage(im,bx+bw/2-55,by+18,110,110); x.fillStyle='#F3FAF6'; x.font="700 26px 'Noto Sans Arabic'"; x.textAlign='center'; x.fillText(badges[i],bx+bw/2,by+170); x.textAlign='right'; }
     else { x.fillStyle='rgba(255,255,255,.25)'; x.font="700 26px 'Noto Sans Arabic'"; x.textAlign='center'; x.fillText('—',bx+bw/2,by+115); x.textAlign='right'; } }
-  // الشخصيات الثلاث في الأسفل والخاتمة
   const [d,p,f]=await Promise.all([loadImg('assets/drop.png'),loadImg('assets/radar.png'),loadImg('assets/loop.png')]);
   if(d) x.drawImage(d,60,1160,120,120); if(p) x.drawImage(p,175,1160,120,120); if(f) x.drawImage(f,290,1168,110,110);
-  x.fillStyle='#F3FAF6'; x.font="700 34px 'Noto Sans Arabic'"; x.fillText('كل لتر متبقٍ = نقطة ترتيب',W-70,1200);
+  x.fillStyle='#F3FAF6'; x.font="700 34px 'Noto Sans Arabic'"; x.fillText('كل قطرة لها رحلة. وفي كل رحلة، وش الدليل؟',W-70,1200);
   x.fillStyle='#ACE5CC'; x.font="500 28px 'Noto Sans Arabic'"; x.fillText('#كل_قطرة_لها_رحلة  #عام_المياه_2027',W-70,1250);
   x.strokeStyle='#ACE5CC'; x.lineWidth=3; x.beginPath(); x.moveTo(70,1310); x.lineTo(W-70,1310); x.stroke();
   return new Promise(res=>c.toBlob(b=>res(b),'image/png'));
 }
 let shareBlob=null, shareURL=null;
-function shareText(){ return `كل قطرة لها رحلة\n${G.nick} • ${G.dept}\nالنتيجة: ${AR(G.final)} من ${AR(MAX())} نقطة\nالمتبقي في المحفظة: ${AR(G.wallet)} لتر\nالشارات: ${(G.badges||[]).join('، ')||'—'}\n#كل_قطرة_لها_رحلة #المركز_الوطني_لسلامة_النقل #عام_المياه_2027`; }
-$('#btnShare').onclick=async()=>{
-  toast('نجهّز بطاقتك…');
-  shareBlob=await buildShareCard(); if(shareURL) URL.revokeObjectURL(shareURL); shareURL=URL.createObjectURL(shareBlob);
+function shareText(){ return `كل قطرة لها رحلة\n${G.nick} • ${G.dept}\nالنتيجة: ${AR(G.final)} من ${AR(MAX())} نقطة\nالشارات: ${(G.badges||[]).join('، ')||'—'}\n#كل_قطرة_لها_رحلة #عام_المياه_2027`; }
+$('#btnShare').onclick=async()=>{ toast('نجهّز بطاقتك…'); shareBlob=await buildShareCard(); if(shareURL) URL.revokeObjectURL(shareURL); shareURL=URL.createObjectURL(shareBlob);
   $('#sharePreview').src=shareURL; $('#shareSave').href=shareURL; $('#shareModal').classList.add('open');
-  const file=new File([shareBlob],'لكل-قطرة-عنوان.png',{type:'image/png'});
-  $('#shareNative').hidden = !(navigator.canShare && navigator.canShare({files:[file]})) && !navigator.share;
-};
+  const file=new File([shareBlob],'كل-قطرة-لها-رحلة.png',{type:'image/png'}); $('#shareNative').hidden = !(navigator.canShare && navigator.canShare({files:[file]})) && !navigator.share; };
 $('#shareClose').onclick=()=>$('#shareModal').classList.remove('open');
 $('#shareModal').onclick=e=>{ if(e.target.id==='shareModal') $('#shareModal').classList.remove('open'); };
-$('#shareNative').onclick=async()=>{ const file=new File([shareBlob],'لكل-قطرة-عنوان.png',{type:'image/png'});
+$('#shareNative').onclick=async()=>{ const file=new File([shareBlob],'كل-قطرة-لها-رحلة.png',{type:'image/png'});
   try{ if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],title:'كل قطرة لها رحلة',text:shareText()}); else if(navigator.share) await navigator.share({title:'كل قطرة لها رحلة',text:shareText()}); else toast('المشاركة غير مدعومة هنا — احفظ الصورة'); }catch(e){} };
 $('#shareCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(shareText()); toast('نُسخ نص النتيجة'); }catch(e){ toast('تعذّر النسخ'); } };
 
 /* ============ بدء / استئناف ============ */
-ROUNDS.forEach((r,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=r.name; $('#roundSel').appendChild(o); });
-function start(roundIdx){ G=newGame(roundIdx); if(G.official) store.set('official_'+G.date,true); save(); $('#roundSel').value=roundIdx; renderMap(); show('s-map'); if(G.official) toast('هذه محاولتك الرسمية لليوم'); }
-$('#roundSel').onchange=e=>{ if(confirm('بدء جولة جديدة بـ'+ROUNDS[+e.target.value].name+'؟ تقدمك الحالي يُحذف.')) start(+e.target.value); else e.target.value=G.round; };
-$('#btnOther').onclick=()=>start((G.round+1)%ROUNDS.length);
+function start(roundIdx){ G=newGame(roundIdx); if(G.official) store.set('official_'+G.date,true); save(); renderMap(); show('s-map'); if(G.official) toast('هذه محاولتك الرسمية لليوم'); }
 const saved=store.get('game');
-if (saved && !saved.done && saved.nick===P.nick){ G=saved; stopTimer(); $('#roundSel').value=G.round; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
+if (saved && !saved.done && saved.nick===P.nick){ G=saved; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
 else start(0);
 hud();
 </script>
