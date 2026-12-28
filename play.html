@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261228085951">
+<link rel="stylesheet" href="style.css?v=20261228090802">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -247,8 +247,8 @@
   </div>
 </div>
 
-<script src="questions.js?v=20261228085408"></script>
-<script src="cup.js?v=20261228085821"></script>
+<script src="questions.js?v=20261228090802"></script>
+<script src="cup.js?v=20261228090802"></script>
 <script src="profile.js?v=20261228085000"></script>
 <script>
 /* ============ أدوات ============ */
@@ -268,13 +268,31 @@ const P = Profile.require() || {nick:'لاعب', dept:'', char:'drop'};
 
 /* ============ القواعد ============ */
 const PUZZLE_PTS = 10, SKIP_PTS = -5, STREAK_BONUS = 10, DONE_BONUS = 20;
-const R = () => ROUNDS[G.round];
-const MAX = () => R().maxScore + 5*PUZZLE_PTS;   // 200 + 50 = 250
-function buildSteps(round){ const st=[]; for(let s=0;s<5;s++){ ROUNDS[round].questions.filter(q=>q.stage===s).forEach(q=>st.push({type:'q', n:q.n, stage:s})); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
+const R = () => ({ questions: G.questions, maxScore: 200 });
+const MAX = () => 200 + 5*PUZZLE_PTS;   // 250
+/* يختار لكل محطة سيناريو لم يُجرَّب على هذا الجهاز (ثم عشوائيًا إن جُرِّبت كلها) */
+function pickScenarios(){
+  const seen = store.get('seen') || {};
+  const chosen = [];
+  for (let s=0; s<5; s++){
+    const pool = SCENARIOS[s]; const fresh = pool.filter(sc=>!seen[sc.id]);
+    const pick = (fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length?fresh:pool).length)];
+    chosen.push(pick.id); seen[pick.id] = (seen[pick.id]||0)+1;
+  }
+  store.set('seen', seen);
+  return chosen;
+}
+function questionsFor(ids){
+  const qs=[]; let n=1;
+  ids.forEach((id,s)=>{ const sc=SCENARIOS[s].find(x=>x.id===id); sc.questions.forEach((q,i)=>qs.push({...q, n:n++, stage:s, qid:id+'-'+i, scenario:sc.name})); });
+  return qs;
+}
+function buildStepsFrom(qs){ const st=[]; for(let s=0;s<5;s++){ qs.filter(q=>q.stage===s).forEach(q=>st.push({type:'q', n:q.n, stage:s})); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
 let G=null, autoT=null;
 function newGame(roundIdx){
   const today = new Date().toISOString().slice(0,10);
-  return { round: roundIdx, steps: buildSteps(roundIdx), step: 0, pts: 0, streak: 0, streakBonus: false,
+  const ids = pickScenarios(); const qs = questionsFor(ids);
+  return { round: roundIdx, scenarios: ids, questions: qs, steps: buildStepsFrom(qs), step: 0, pts: 0, streak: 0, streakBonus: false,
     answers: [], puzzles: [], correctK: 0, loopOK: 0,
     nick: P.nick, dept: P.dept, char: P.char, official: (store.get('official_'+today) == null), date: today, startedAt: Date.now(), done:false };
 }
@@ -286,12 +304,22 @@ function hud(){
   if (!G) return;
   const p=$('#hbPts'), np=AR(G.pts);
   if (p.textContent!==np){ p.textContent=np; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); }
+  const lvl = cupLevel();
   if(!$('#hbCup')) $('#hbCupWrap').innerHTML=cupHTML('hbCup',34);
-  setCup('hbCup', G.pts/MAX()*100);
-  if($('#mapCupWrap')){ if(!$('#mapCup')) $('#mapCupWrap').innerHTML=cupHTML('mapCup',96); setCup('mapCup', G.pts/MAX()*100, AR(G.pts)); }
+  setCup('hbCup', lvl);
+  if($('#mapCupWrap')){ if(!$('#mapCup')) $('#mapCupWrap').innerHTML=cupHTML('mapCup',96); setCup('mapCup', lvl, AR(G.pts)); }
   $('#modeChip').textContent='';
 }
 
+/* مستوى الكوب: كل علامة على الزجاج = محطة مكتملة؛ داخل المحطة يرتفع بنسبة ما كُسب منها */
+function stageMax(s){ return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+q.pts,0) + PUZZLE_PTS; }
+function stageEarned(s){ return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+((G.answers[q.n-1]||{}).points||0),0) + ((G.puzzles[s]&&G.puzzles[s].ok)?PUZZLE_PTS:0); }
+function cupLevel(){
+  if (G.done) return cupLevelForStations(5, 0, G.final/MAX());
+  let done=0; for(let s=0;s<5;s++){ if(stageState(s)==='done') done++; else break; }
+  const partial = done<5 ? stageEarned(done)/stageMax(done) : 0;
+  return cupLevelForStations(done, partial, 0);
+}
 /* ============ الخريطة ============ */
 function stageState(si){
   const idx = G.steps.map((s,i)=>s.stage===si?i:-1).filter(i=>i>=0);
@@ -355,9 +383,9 @@ function openQuestion(){
   const body = q.tf ? `<div class="tf"><button class="opt" data-v="true">صح</button><button class="opt" data-v="false">خطأ</button></div>`
     : `<div class="opts">` + q.opts.map((o,i)=>`<button class="opt" data-v="${i}"><span>${o}</span><span class="n">${AR(i+1)}</span></button>`).join('') + `</div>`;
   $('#qcard').innerHTML = `
-    <div class="qhead"><span class="num">${st.name} • ${AR(q.n)} / ١٠</span><span class="who">${c.name}</span><span class="kind">+${AR(q.pts)} نقطة</span></div>
+    <div class="qhead"><span class="num">${st.name} • ${AR(q.n)} / ١٠</span><span class="who">${q.scenario}</span><span class="kind">+${AR(q.pts)} نقطة</span></div>
     <div class="stagenote" style="display:flex;align-items:center;gap:6px"><img src="assets/icons/casefile.png" alt="" style="width:18px;height:18px">${st.note}</div>
-    <div class="qart"><img src="assets/q${q.n}.png" alt=""></div>
+    <div class="qart"><img src="assets/q/${q.qid}.png" alt="" onerror="this.onerror=null;this.src='assets/icons/${st.icon}.png'"></div>
     <div class="evidence"><img src="assets/icons/photos.png" alt=""><div><b>الدليل:</b> ${q.evidence}</div></div>
     <div class="char"><img src="${c.img}" alt="${c.name}" style="width:64px;height:64px"><div class="bubble"><div class="qtitle" style="font-size:17px">${q.title}</div><div class="qtext" style="font-size:16px">${q.tf?'صح أم خطأ؟ ':''}${q.text}</div></div></div>
     ${body}
@@ -471,17 +499,18 @@ window.addEventListener('resize',()=>{ if(S&&$('#s-pipe').classList.contains('ac
 function finish(){
   clearTimeout(autoT);
   if (!G.done){ G.pts += DONE_BONUS; G.done = true; G.final = G.pts; G.secs=Math.round((Date.now()-G.startedAt)/1000); save();
-    const res = store.get('results')||[]; res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,answers:G.answers.map(a=>a&&a.correct),secs:G.secs}); store.set('results',res); }
+    const byId={}; G.questions.forEach(q=>{ const a=G.answers[q.n-1]; if(a) byId[q.qid]=!!a.correct; });
+    const res = store.get('results')||[]; res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,byId,secs:G.secs}); store.set('results',res); }
   renderMap();
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
-  if(!$('#endCup')) $('#endCupWrap').innerHTML=cupHTML('endCup',200); setCup('endCup',0); setTimeout(()=>setCup('endCup', G.final/MAX()*100), 400);
+  if(!$('#endCup')) $('#endCupWrap').innerHTML=cupHTML('endCup',200); setCup('endCup',CUP_TICKS[4]); setTimeout(()=>setCup('endCup', cupLevel()), 400);
   $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. تذكرة الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
   renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); show('s-end');
 }
 function renderStatement(){
   const qs=R().questions; const rows=[['تذكرة الرحلة','٢٠٠ لتر افتراضي']];
   const k=G.answers.filter(a=>a); const kp=qs.filter((q,i)=>G.answers[i]&&G.answers[i].correct&&!q.loop).reduce((s,q)=>s+q.pts,0);
-  rows.push([`${AR(k.filter((a,i)=>a.correct && !qs[G.answers.indexOf(a)]?.loop).length)} إجابات تحليل صحيحة`, `+${AR(kp)} نقطة`]);
+  rows.push([`${AR(qs.filter((q,i)=>G.answers[i]&&G.answers[i].correct&&!q.loop).length)} إجابات تحليل صحيحة`, `+${AR(kp)} نقطة`]);
   const lp=qs.filter((q,i)=>q.loop&&G.answers[i]&&G.answers[i].correct).reduce((s,q)=>s+q.pts,0);
   rows.push([`مهمتا لوب (${AR(G.loopOK)} من ٢)`, `+${AR(lp)} نقطة`]);
   rows.push(['سلسلة ذهبية', `+${AR(G.streakBonus?STREAK_BONUS:0)} نقطة`]);
@@ -533,11 +562,12 @@ function renderLeaderboard(){
 function renderOrg(){
   const res=store.get('results')||[]; const qs=R().questions; const n=res.length, off=res.filter(r=>r.official).length;
   const avg=n?Math.round(res.reduce((s,r)=>s+r.pts,0)/n):0; const secs=n?Math.round(res.reduce((s,r)=>s+(r.secs||0),0)/n):0;
-  const diff=qs.map((q,i)=>{ const rs=res.filter(r=>r.answers&&r.answers[i]!=null); const ok=rs.filter(r=>r.answers[i]).length; return {n:q.n,t:q.title,p:rs.length?Math.round(ok/rs.length*100):0}; });
+  const allQ=[]; Object.keys(SCENARIOS).forEach(s=>SCENARIOS[s].forEach(sc=>sc.questions.forEach((q,i)=>allQ.push({qid:sc.id+'-'+i,t:q.title,sc:sc.name}))));
+  const diff=allQ.map(q=>{ const rs=res.filter(r=>r.byId&&r.byId[q.qid]!=null); const ok=rs.filter(r=>r.byId[q.qid]).length; return {t:q.sc+' • '+q.t,p:rs.length?Math.round(ok/rs.length*100):0,c:rs.length}; }).filter(d=>d.c>0);
   $('#tab-org').innerHTML=`<p class="small muted">بيانات هذا الجهاز فقط.</p>
     <div class="orgstat"><div><b>${AR(n)}</b><span>جولات مكتملة</span></div><div><b>${AR(off)}</b><span>محاولات رسمية</span></div><div><b>${AR(avg)}</b><span>متوسط النقاط</span></div><div><b>${AR(Math.floor(secs/60))}:${AR(String(secs%60).padStart(2,'0'))}</b><span>متوسط زمن الجولة</span></div></div>
     <h3 class="mt" style="font-size:15px">نسبة الإجابة الصحيحة من المحاولة الأولى</h3>
-    ${diff.map(d=>`<div class="diff"><span style="min-width:130px" class="small">${AR(d.n)} • ${d.t}</span><div class="bar"><i style="width:${d.p}%;background:${d.p<50?'#D9534F':'#ACE5CC'}"></i></div><b class="kufi" style="min-width:40px;text-align:left">${AR(d.p)}٪</b></div>`).join('')}
+    ${diff.length?'':'<p class="small muted">لا بيانات بعد.</p>'}${diff.map(d=>`<div class="diff"><span style="min-width:130px" class="small">${d.t}</span><div class="bar"><i style="width:${d.p}%;background:${d.p<50?'#D9534F':'#ACE5CC'}"></i></div><b class="kufi" style="min-width:40px;text-align:left">${AR(d.p)}٪</b></div>`).join('')}
     <button class="btn ghost sm mt" id="clearData">مسح بيانات هذا الجهاز</button>`;
   $('#clearData').onclick=()=>{ if(confirm('مسح كل النتائج المحفوظة على هذا الجهاز؟')){ Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k)); toast('تم المسح'); } };
 }
@@ -592,7 +622,7 @@ $('#shareCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(shar
 /* ============ بدء / استئناف ============ */
 function start(roundIdx){ G=newGame(roundIdx); if(G.official) store.set('official_'+G.date,true); save(); renderMap(); show('s-map'); if(G.official) toast('هذه محاولتك الرسمية لليوم'); }
 const saved=store.get('game');
-if (saved && !saved.done && saved.nick===P.nick){ G=saved; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
+if (saved && !saved.done && saved.nick===P.nick && saved.questions){ G=saved; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
 else start(0);
 hud();
 </script>
