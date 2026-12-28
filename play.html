@@ -164,8 +164,8 @@
   <div class="hudbar"><div class="in">
     <div class="me"><img id="hbChar" src="assets/drop.png" alt=""><div><b id="hbName">—</b><span id="hbDept"></span></div></div>
     <div class="nums">
-      <div class="n wallet"><img src="assets/icons/wallet.png" alt=""><div><div class="v">٢٠٠</div><div class="k">لتر • تذكرتك</div></div></div>
-      <div class="n"><span id="hbCupWrap"></span><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
+      <div class="n wallet"><span id="hbCupWrap"></span><div><div class="v">٢٠٠</div><div class="k">لتر في كوبك</div></div></div>
+      <div class="n"><img src="assets/icons/medal.png" alt=""><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
     </div>
     <div class="home"><span class="chipmini" id="modeChip"></span><a class="ibtn" href="index.html?switch=1" aria-label="تغيير الاسم"><img src="assets/icons/btn_home.png" alt=""></a></div>
   </div></div>
@@ -247,8 +247,8 @@
   </div>
 </div>
 
-<script src="questions.js?v=20261228090802"></script>
-<script src="cup.js?v=20261228091651"></script>
+<script src="questions.js?v=20261228091735"></script>
+<script src="cup.js?v=20261228091735"></script>
 <script src="profile.js?v=20261228085000"></script>
 <script>
 /* ============ أدوات ============ */
@@ -351,7 +351,7 @@ function renderMap(){
   const cur = CUR();
   if (G.step===0){
     $('#mapChar img').src = CHARS.drop.img;
-    $('#mapMsg').innerHTML = `هلا يا <b>${esc(P.nick)}</b>! تذكرتك ٢٠٠ لتر، ونقاطك تبدأ من الصفر. خمس محطات، في كل محطة سؤالان وبازل. ابدأ من <b>مقر المركز</b>.`;
+    $('#mapMsg').innerHTML = `هلا يا <b>${esc(P.nick)}</b>! كوبك فيه ٢٠٠ لتر، ونقاطك تبدأ من الصفر. خمس محطات، في كل محطة سؤالان وبازل. ابدأ من <b>مقر المركز</b>.`;
   } else if (cur){
     const who = cur.type==='pipe' ? 'flip' : QOF(cur).who; const c = CHARS[who];
     $('#mapChar img').src = c.img;
@@ -504,11 +504,11 @@ function finish(){
   renderMap();
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
   if(!$('#endCup')) $('#endCupWrap').innerHTML=cupHTML('endCup',200); setCup('endCup',CUP_TICKS[4]); setTimeout(()=>setCup('endCup', cupLevel()), 400);
-  $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. تذكرة الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
+  $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. كوب الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
   renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); show('s-end');
 }
 function renderStatement(){
-  const qs=R().questions; const rows=[['تذكرة الرحلة','٢٠٠ لتر افتراضي']];
+  const qs=R().questions; const rows=[['كوبك','٢٠٠ لتر']];
   const k=G.answers.filter(a=>a); const kp=qs.filter((q,i)=>G.answers[i]&&G.answers[i].correct&&!q.loop).reduce((s,q)=>s+q.pts,0);
   rows.push([`${AR(qs.filter((q,i)=>G.answers[i]&&G.answers[i].correct&&!q.loop).length)} إجابات تحليل صحيحة`, `+${AR(kp)} نقطة`]);
   const lp=qs.filter((q,i)=>q.loop&&G.answers[i]&&G.answers[i].correct).reduce((s,q)=>s+q.pts,0);
@@ -591,7 +591,7 @@ async function buildShareCard(){
   x.fillStyle='#ACE5CC'; x.font="700 36px 'Noto Sans Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`,W-70,615);
   x.fillStyle='#ACE5CC'; rrect(x,W-70-470,660,470,86,22); x.fill();
   const wimg=await loadImg('assets/icons/wallet.png'); if(wimg) x.drawImage(wimg,W-70-470+18,668,70,70);
-  x.fillStyle='#004E44'; x.font="800 40px 'Noto Sans Arabic'"; x.fillText('تذكرة ٢٠٠ لتر • أثر الماء',W-70-30,718);
+  x.fillStyle='#004E44'; x.font="800 40px 'Noto Sans Arabic'"; x.fillText('٢٠٠ لتر • أثر الماء',W-70-30,718);
   const lb=leaderboard(); const rank=lb.findIndex(v=>v.me)+1;
   x.fillStyle='#F3FAF6'; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`المرتبة ${AR(rank)} من ${AR(lb.length)}`,W-70,800);
   const Bicons={'دروب بوس':'award','محقق دقيق':'casefile','لوب ماستر':'recycle','مهندس الشبكة':'recorder','كابتن الرحلة':'jacket','سلسلة ذهبية':'stopwatch','أسطورة الماء':'trophy'};
