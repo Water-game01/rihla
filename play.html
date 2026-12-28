@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261228085000">
+<link rel="stylesheet" href="style.css?v=20261228085951">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -165,7 +165,7 @@
     <div class="me"><img id="hbChar" src="assets/drop.png" alt=""><div><b id="hbName">—</b><span id="hbDept"></span></div></div>
     <div class="nums">
       <div class="n wallet"><img src="assets/icons/wallet.png" alt=""><div><div class="v">٢٠٠</div><div class="k">لتر • تذكرتك</div></div></div>
-      <div class="n"><img src="assets/icons/medal.png" alt=""><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
+      <div class="n"><span id="hbCupWrap"></span><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
     </div>
     <div class="home"><span class="chipmini" id="modeChip"></span><a class="ibtn" href="index.html?switch=1" aria-label="تغيير الاسم"><img src="assets/icons/btn_home.png" alt=""></a></div>
   </div></div>
@@ -182,7 +182,10 @@
       </div>
       <div class="mapstage" id="mapwrap"></div>
       <div class="inner">
-        <div class="char sm" id="mapChar"><img src="assets/drop.png" alt=""><div class="bubble" id="mapMsg"></div></div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="char sm" id="mapChar" style="flex:1"><img src="assets/drop.png" alt=""><div class="bubble" id="mapMsg"></div></div>
+          <span id="mapCupWrap"></span>
+        </div>
         <div class="legend"><span><img src="assets/icons/btn_play.png" alt="">المحطة المفتوحة</span><span><img src="assets/icons/btn_check.png" alt="">مكتملة</span><span><img src="assets/icons/lock.png" alt="">مغلقة</span></div>
       </div>
     </div>
@@ -208,7 +211,8 @@
       <div class="tag">كشف الرحلة</div>
       <h2 style="font-size:24px;margin-top:4px">وصلنا! اكتملت رحلتك</h2>
       <div class="final-badges" id="finalBadges"></div>
-      <div class="bigscore" style="color:#fff"><span id="finalScore">0</span> <small>نقطة من <span id="maxScore"></span></small></div>
+      <div class="cup-big" id="endCupWrap"></div>
+      <div class="bigscore" style="color:#fff;font-size:40px"><span id="finalScore">0</span> <small>نقطة من <span id="maxScore"></span></small></div>
       <p class="small" style="opacity:.85" id="timeNote"></p>
       <div class="ibtn-row mt" style="justify-content:center;gap:22px">
         <span class="ibtn-lbl"><button class="ibtn lg" id="btnShare" aria-label="مشاركة"><img src="assets/icons/btn_share.png" alt=""></button>مشاركة النتيجة</span>
@@ -244,6 +248,7 @@
 </div>
 
 <script src="questions.js?v=20261228085408"></script>
+<script src="cup.js?v=20261228085821"></script>
 <script src="profile.js?v=20261228085000"></script>
 <script>
 /* ============ أدوات ============ */
@@ -281,6 +286,9 @@ function hud(){
   if (!G) return;
   const p=$('#hbPts'), np=AR(G.pts);
   if (p.textContent!==np){ p.textContent=np; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); }
+  if(!$('#hbCup')) $('#hbCupWrap').innerHTML=cupHTML('hbCup',34);
+  setCup('hbCup', G.pts/MAX()*100);
+  if($('#mapCupWrap')){ if(!$('#mapCup')) $('#mapCupWrap').innerHTML=cupHTML('mapCup',96); setCup('mapCup', G.pts/MAX()*100, AR(G.pts)); }
   $('#modeChip').textContent='';
 }
 
@@ -326,6 +334,7 @@ function renderMap(){
 function go(){ const cur=CUR(); if(!cur){ finish(); return; } if(cur.type==='q') openQuestion(); else openPipe(cur.lvl); }
 function advance(){
   clearTimeout(autoT); autoT=null;
+  if (!CUR()){ finish(); return; }
   const prev = CUR().stage;
   G.step++; save();
   if (G.step >= G.steps.length){ finish(); return; }
@@ -465,6 +474,7 @@ function finish(){
     const res = store.get('results')||[]; res.push({nick:G.nick,dept:G.dept,pts:G.final,official:G.official,date:G.date,answers:G.answers.map(a=>a&&a.correct),secs:G.secs}); store.set('results',res); }
   renderMap();
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
+  if(!$('#endCup')) $('#endCupWrap').innerHTML=cupHTML('endCup',200); setCup('endCup',0); setTimeout(()=>setCup('endCup', G.final/MAX()*100), 400);
   $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. تذكرة الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
   renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); show('s-end');
 }

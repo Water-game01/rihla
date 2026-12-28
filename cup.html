@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كوب الرصيد — نسخة المطوّر</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  .panel{background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .stage{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
+  .ctl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:8px}
+  input[type=range]{width:100%;accent-color:#004E44}
+  .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:16px}
+  .states button{background:#F3FAF6;border:1px solid rgba(172,229,204,.9);border-radius:12px;padding:8px 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  .states button span{font-size:11px;color:var(--muted)}
+  code{background:#EEF7F2;border-radius:6px;padding:2px 6px;font-size:12px;direction:ltr;display:inline-block}
+  pre{background:#003B34;color:#E3F5EC;border-radius:12px;padding:12px;font-size:12px;direction:ltr;text-align:left;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="tag">كل قطرة لها رحلة • عنصر الواجهة</div>
+    <h2 style="margin-top:4px">كوب الرصيد</h2>
+    <p class="small muted">الكوب نفسه يوضح الرصيد والإنجاز. يمتلئ الماء بنسبة النقاط من الحد الأقصى، والموجة تتحرك ما دام فيه ماء.</p>
+    <div class="stage">
+      <div id="bigwrap"></div>
+      <div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span id="hud1"></span><span id="hud2"></span><span id="hud3"></span></div>
+        <div class="small muted">الأحجام: ٤٠ بكسل في الشريط العلوي، ١٢٠ في الخريطة، ٢٢٠ في كشف الرحلة.</div>
+      </div>
+    </div>
+    <div class="ctl">
+      <input type="range" id="rng" min="0" max="250" value="0" step="5">
+      <input class="input" id="num" type="number" min="0" max="250" value="0" style="width:96px;text-align:center">
+    </div>
+    <div class="small muted mt">النقاط من ٠ إلى ٢٥٠ (الحد الأقصى في نسخة «أثر الماء»).</div>
+    <div class="states" id="states"></div>
+    <h3 class="mt2" style="font-size:15px">للمطوّر</h3>
+    <pre>&lt;link rel="stylesheet" href="style.css"&gt;  &lt;script src="cup.js"&gt;&lt;/script&gt;
+el.innerHTML = cupHTML('myCup', 120);   // ينشئ الكوب
+setCup('myCup', pts / MAX * 100, pts);   // يحرّك الماء (٠..١٠٠) ويكتب الرقم</pre>
+  </div>
+</div>
+<script src="cup.js"></script>
+<script>
+const MAX=250;
+document.getElementById('bigwrap').innerHTML=cupHTML('big',220);
+document.getElementById('hud1').innerHTML=cupHTML('h1',40);
+document.getElementById('hud2').innerHTML=cupHTML('h2',72);
+document.getElementById('hud3').innerHTML=cupHTML('h3',120);
+const rng=document.getElementById('rng'), num=document.getElementById('num');
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function apply(v){ v=Math.max(0,Math.min(MAX,+v||0)); rng.value=v; num.value=v; const pct=v/MAX*100; ['big','h1','h2','h3'].forEach(id=>setCup(id,pct,id==='big'?AR(v)+' / '+AR(MAX):'')); }
+rng.oninput=e=>apply(e.target.value); num.oninput=e=>apply(e.target.value);
+const st=document.getElementById('states');
+[['فارغ',0],['البداية',30],['نصف الرحلة',120],['قبل النهاية',200],['العلامة الكاملة',250]].forEach(([n,v])=>{ const b=document.createElement('button'); b.innerHTML=cupHTML('s'+v,56)+`<b>${n}</b><span>${AR(v)} نقطة</span>`; b.onclick=()=>apply(v); st.appendChild(b); setTimeout(()=>setCup('s'+v,v/MAX*100),50); });
+setTimeout(()=>apply(120),300);
+</script>
+</body>
+</html>
