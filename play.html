@@ -248,7 +248,7 @@
   </div>
 </div>
 
-<script src="questions.js?v=20261228085000"></script>
+<script src="questions.js?v=20261228085340"></script>
 <script src="profile.js?v=20261228085000"></script>
 <script>
 /* ============ أدوات ============ */
@@ -471,7 +471,7 @@ function finish(){
   renderMap();
   $('#finalScore').textContent=AR(G.final); $('#maxScore').textContent=AR(MAX());
   $('#timeNote').textContent=`أنهيت الرحلة في ${AR(Math.floor(G.secs/60))}:${AR(String(G.secs%60).padStart(2,'0'))} دقيقة. تذكرة الـ٢٠٠ لتر جزء من القصة، ولا تمثل النقاط ماءً فعليًا.`;
-  renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); renderSources(); show('s-end');
+  renderStatement(); renderBadges(); renderLeaderboard(); renderOrg(); show('s-end');
 }
 function renderStatement(){
   const qs=R().questions; const rows=[['تذكرة الرحلة','٢٠٠ لتر افتراضي']];
@@ -536,7 +536,6 @@ function renderOrg(){
     <button class="btn ghost sm mt" id="clearData">مسح بيانات هذا الجهاز</button>`;
   $('#clearData').onclick=()=>{ if(confirm('مسح كل النتائج المحفوظة على هذا الجهاز؟')){ Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k)); toast('تم المسح'); } };
 }
-function renderSources(){ const used=[...new Set(R().questions.map(q=>q.src))]; $('#srcList').innerHTML=used.map(k=>`<li>${SOURCES[k].n}<br><a href="${SOURCES[k].u}" target="_blank" rel="noopener" style="word-break:break-all;color:var(--navy)">${SOURCES[k].u}</a></li>`).join(''); }
 document.querySelectorAll('.tabs button').forEach(b=> b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); ['stmt','badges','lb','org'].forEach(t=> $('#tab-'+t).hidden=(t!==b.dataset.tab)); });
 
 /* ============ بطاقة النتيجة ============ */
