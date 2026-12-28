@@ -239,15 +239,15 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b class="kufi">بطاقة نتيجتك</b><button class="ibtn" id="shareClose" aria-label="إغلاق" style="width:36px;height:36px"><img src="assets/icons/btn_check.png" alt="" style="width:36px;height:36px"></button></div>
     <img class="preview" id="sharePreview" alt="بطاقة النتيجة">
     <div class="acts">
-      <button class="btn sand" id="shareNative"><img class="ic" src="assets/icons/share.png" alt="">مشاركة</button>
-      <a class="btn light" id="shareSave" download="كل-قطرة-لها-رحلة.png"><img class="ic" src="assets/icons/wallet.png" alt="">حفظ الصورة</a>
+      <button class="btn sand" id="shareNative"><img class="ic" src="assets/icons/btn_share.png" alt="">مشاركة</button>
+      <a class="btn light" id="shareSave" download="كل-قطرة-لها-رحلة.png">حفظ الصورة</a>
       <button class="btn ghost" id="shareCopy">نسخ النص</button>
     </div>
     <p class="small muted center mt" style="margin-bottom:0">تظهر البطاقة باسمك المستعار فقط.</p>
   </div>
 </div>
 
-<script src="questions.js?v=20261228091735"></script>
+<script src="questions.js?v=20261228092604"></script>
 <script src="cup.js?v=20261228091735"></script>
 <script src="profile.js?v=20261228085000"></script>
 <script>
@@ -577,35 +577,37 @@ document.querySelectorAll('.tabs button').forEach(b=> b.onclick=()=>{ document.q
 function loadImg(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
 function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 async function buildShareCard(){
-  try{ await Promise.all([document.fonts.load("800 90px 'Noto Sans Arabic'"), document.fonts.load("500 36px 'Noto Sans Arabic'")]); }catch(e){}
-  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.direction='rtl';
-  x.fillStyle='#004E44'; x.fillRect(0,0,W,H);
-  x.strokeStyle='rgba(172,229,204,.16)'; x.lineWidth=2; for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();} for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
-  x.fillStyle='#ACE5CC'; x.font="700 26px 'Noto Sans Arabic'"; x.direction='ltr'; x.textAlign='left'; x.fillText('NTSC / WATER YEAR 2027',70,96);
-  x.direction='rtl'; x.textAlign='right'; x.fillStyle='#F3FAF6'; x.font="800 64px 'Noto Sans Arabic'"; x.fillText('كل قطرة لها رحلة',W-70,112);
-  x.fillStyle='#ACE5CC'; x.font="500 30px 'Noto Sans Arabic'"; x.fillText('المركز الوطني لسلامة النقل • عام المياه ٢٠٢٧',W-70,160);
-  const ch=await loadImg(CHARS[G.char].img); if(ch) x.drawImage(ch,40,250,440,440);
-  x.fillStyle='#F3FAF6'; x.font="800 58px 'Noto Sans Arabic'"; x.fillText(G.nick,W-70,300);
-  x.fillStyle='#ACE5CC'; x.font="600 34px 'Noto Sans Arabic'"; x.fillText(G.dept,W-70,352);
-  x.fillStyle='#F3FAF6'; x.font="800 190px 'Noto Sans Arabic'"; x.fillText(AR(G.final),W-70,560);
-  x.fillStyle='#ACE5CC'; x.font="700 36px 'Noto Sans Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`,W-70,615);
-  x.fillStyle='#ACE5CC'; rrect(x,W-70-470,660,470,86,22); x.fill();
-  const wimg=await loadImg('assets/icons/wallet.png'); if(wimg) x.drawImage(wimg,W-70-470+18,668,70,70);
-  x.fillStyle='#004E44'; x.font="800 40px 'Noto Sans Arabic'"; x.fillText('٢٠٠ لتر • أثر الماء',W-70-30,718);
-  const lb=leaderboard(); const rank=lb.findIndex(v=>v.me)+1;
-  x.fillStyle='#F3FAF6'; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`المرتبة ${AR(rank)} من ${AR(lb.length)}`,W-70,800);
+  try{ await Promise.all([document.fonts.load("800 90px 'Noto Sans Arabic'"), document.fonts.load("700 40px 'Noto Sans Arabic'"), document.fonts.load("500 30px 'Noto Sans Arabic'")]); }catch(e){}
+  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const DARK='#004E44', MUTED='#5E7D74', MINT='#ACE5CC';
+  /* خلفية الهوية الفاتحة مع دروب في المنتصف */
+  const bg=await loadImg('assets/share_bg.jpg');
+  if(bg) x.drawImage(bg,0,0,W,H); else { x.fillStyle='#EAF6F0'; x.fillRect(0,0,W,H); }
+  x.direction='rtl'; x.textAlign='center'; x.textBaseline='alphabetic';
+  /* العنوان */
+  x.fillStyle=DARK; x.font="800 66px 'Noto Sans Arabic'"; x.fillText('كل قطرة لها رحلة', W/2, 128);
+  x.fillStyle=MUTED; x.font="500 30px 'Noto Sans Arabic'"; x.fillText('عام المياه ٢٠٢٧  /  المركز الوطني لسلامة النقل', W/2, 180);
+  /* الكوب يسار دروب بمستوى الماء الفعلي */
+  const cupImg=await loadImg('assets/cup.png');
+  const cs=250, cx0=58, cy0=760; const lvl=cupLevel()/100;
+  const L=cx0+cs*.185, Rr=cx0+cs*.815, T=cy0+cs*.11, B=cy0+cs*.84, inset=(Rr-L)*.055;
+  const wh=(B-T)*lvl, wt=B-wh;
+  if(wh>2){ const tl=L+inset*((B-wt)/(B-T)), tr=Rr-inset*((B-wt)/(B-T)); const g=x.createLinearGradient(0,wt,0,B); g.addColorStop(0,'#8FD6CB'); g.addColorStop(1,'#2E8F86');
+    x.fillStyle=g; x.beginPath(); x.moveTo(L+inset*(1-(B-wt)/(B-T))*0+ (L+ (Rr-L)*0), wt); x.beginPath(); x.moveTo(tl- ( (tl-(L))*0 ), wt); x.lineTo(tr, wt); x.lineTo(Rr-inset, B); x.lineTo(L+inset, B); x.closePath(); x.fill(); }
+  if(cupImg) x.drawImage(cupImg,cx0,cy0,cs,cs);
+  x.fillStyle=DARK; x.font="800 30px 'Noto Sans Arabic'"; x.fillText('٢٠٠ لتر', cx0+cs/2, cy0+cs+30);
+  /* الاسم والنتيجة */
+  const nick=(G.nick&&G.nick.trim()&&G.nick!=='-')?G.nick:(P.nick||'لاعب');
+  x.fillStyle=DARK; x.font="700 40px 'Noto Sans Arabic'"; x.fillText(`${nick}  •  ${G.dept||P.dept||''}`, W/2, 1075);
+  x.font="800 150px 'Noto Sans Arabic'"; x.fillText(AR(G.final), W/2, 1215);
+  x.fillStyle=MUTED; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`, W/2, 1262);
+  /* الشارات: أيقونات صغيرة يمين الأسفل */
   const Bicons={'دروب بوس':'award','محقق دقيق':'casefile','لوب ماستر':'recycle','مهندس الشبكة':'recorder','كابتن الرحلة':'jacket','سلسلة ذهبية':'stopwatch','أسطورة الماء':'trophy'};
   const badges=(G.badges||[]).slice(0,4);
-  x.fillStyle='#ACE5CC'; x.font="700 30px 'Noto Sans Arabic'"; x.fillText('الشارات',W-70,880);
-  const bw=(W-140-3*16)/4;
-  for(let i=0;i<4;i++){ const bx=W-70-(i+1)*bw-i*16, by=905; x.fillStyle='rgba(255,255,255,.08)'; rrect(x,bx,by,bw,200,22); x.fill();
-    if(badges[i]){ const im=await loadImg(`assets/icons/${Bicons[badges[i]]||'medal'}.png`); if(im) x.drawImage(im,bx+bw/2-55,by+18,110,110); x.fillStyle='#F3FAF6'; x.font="700 26px 'Noto Sans Arabic'"; x.textAlign='center'; x.fillText(badges[i],bx+bw/2,by+170); x.textAlign='right'; }
-    else { x.fillStyle='rgba(255,255,255,.25)'; x.font="700 26px 'Noto Sans Arabic'"; x.textAlign='center'; x.fillText('—',bx+bw/2,by+115); x.textAlign='right'; } }
-  const [d,p,f]=await Promise.all([loadImg('assets/drop.png'),loadImg('assets/radar.png'),loadImg('assets/loop.png')]);
-  if(d) x.drawImage(d,60,1160,120,120); if(p) x.drawImage(p,175,1160,120,120); if(f) x.drawImage(f,290,1168,110,110);
-  x.fillStyle='#F3FAF6'; x.font="700 34px 'Noto Sans Arabic'"; x.fillText('كل قطرة لها رحلة. وفي كل رحلة، وش الدليل؟',W-70,1200);
-  x.fillStyle='#ACE5CC'; x.font="500 28px 'Noto Sans Arabic'"; x.fillText('#كل_قطرة_لها_رحلة  #عام_المياه_2027',W-70,1250);
-  x.strokeStyle='#ACE5CC'; x.lineWidth=3; x.beginPath(); x.moveTo(70,1310); x.lineTo(W-70,1310); x.stroke();
+  for(let i=0;i<badges.length;i++){ const im=await loadImg(`assets/icons/${Bicons[badges[i]]||'medal'}.png`); const bx=W-90-i*96; if(im) x.drawImage(im,bx-72,1120,72,72); }
+  if(badges.length){ x.fillStyle=MUTED; x.font="500 22px 'Noto Sans Arabic'"; x.textAlign='right'; x.fillText(`${AR(badges.length)} ${badges.length>2?'شارات':'شارة'}`, W-90, 1225); x.textAlign='center'; }
+  /* الخاتمة */
+  x.fillStyle=MUTED; x.font="500 24px 'Noto Sans Arabic'"; x.fillText('#كل_قطرة_لها_رحلة   #عام_المياه_2027', W/2, 1318);
   return new Promise(res=>c.toBlob(b=>res(b),'image/png'));
 }
 let shareBlob=null, shareURL=null;
