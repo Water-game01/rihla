@@ -3,10 +3,11 @@
 const CUP_TOP = 11, CUP_FLOOR = 84;   // حدود الماء داخل الكوب بنسبة من ارتفاع الصورة
 /* العلامات الخمس المرسومة على الزجاج = المحطات الخمس (نسبة من ارتفاع الماء) */
 const CUP_TICKS = [19, 35, 50.5, 66, 82];
+const CUP_BASE = 8;   // مستوى البداية: تذكرة ٢٠٠ لتر (الكوب لا يبدأ فارغًا)
 /* مستوى الماء من التقدّم: محطات مكتملة (٠..٥) + جزء المحطة الحالية (٠..١). بعد المحطة الخامسة يكمل إلى الحافة بنسبة النتيجة. */
 function cupLevelForStations(done, partial, finalRatio){
   done=Math.max(0,Math.min(5,done|0)); partial=Math.max(0,Math.min(1,+partial||0));
-  const at=k=>k<=0?0:CUP_TICKS[k-1];
+  const at=k=>k<=0?CUP_BASE:CUP_TICKS[k-1];
   if(done>=5) return CUP_TICKS[4] + (100-CUP_TICKS[4])*Math.max(0,Math.min(1,+finalRatio||0));
   return at(done) + (at(done+1)-at(done))*partial;
 }
