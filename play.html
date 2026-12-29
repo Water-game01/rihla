@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261229192053">
+<link rel="stylesheet" href="style.css?v=20261229194241">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -273,10 +273,10 @@
   </div>
 </div>
 
-<script src="questions.js?v=20261229192053"></script>
+<script src="questions.js?v=20261229194241"></script>
 <script src="qrcode.min.js"></script>
-<script src="cup.js?v=20261229192053"></script>
-<script src="profile.js?v=20261229192053"></script>
+<script src="cup.js?v=20261229194241"></script>
+<script src="profile.js?v=20261229194241"></script>
 <script>
 /* ============ أدوات ============ */
 const $ = s => document.querySelector(s);
@@ -296,7 +296,7 @@ const P = Profile.require() || {nick:'لاعب', dept:'', char:'drop'};
 /* ============ القواعد ============ */
 const PUZZLE_PTS = 10, SKIP_PTS = -5, STREAK_BONUS = 10, DONE_BONUS = 20, ROAD_PTS = 10, ROAD_SKIP = -5;
 const R = () => ({ questions: G.questions, maxScore: 200 });
-const MAX = () => 200 + 5*PUZZLE_PTS + ROADS.length*ROAD_PTS;   // 290
+const MAX = () => ((G&&G.questions&&G.questions.length)? G.questions.reduce((a,q)=>a+q.pts,0)+STREAK_BONUS+DONE_BONUS : 200) + 5*PUZZLE_PTS + ROADS.length*ROAD_PTS;   // ≈ 270–290 حسب السيناريوهات
 /* يختار لكل محطة سيناريو لم يُجرَّب على هذا الجهاز (ثم عشوائيًا إن جُرِّبت كلها) */
 function pickScenarios(){
   const seen = store.get('seen') || {};
@@ -541,10 +541,11 @@ function driveCar(from, to){
     requestAnimationFrame(step);
   });
 }
-let roadAnimated = {};
+let roadAnimated = {}, roadToken = 0;
 async function openRoad(r){
-  const R0=ROADS[r];
-  if(!roadAnimated[r] && !(G.roads[r]&&G.roads[r].ok)){ roadAnimated[r]=true; renderMap(); show('s-map'); $('#mapChar img').src=CHARS.drop.img; $('#mapMsg').innerHTML=`انطلقنا من <b>${STAGES[R0.from].name}</b>…`; await sleep(300); await driveCar(R0.from, R0.to); await sleep(350); }
+  const R0=ROADS[r], tok=++roadToken;
+  if(!roadAnimated[r] && !(G.roads[r]&&G.roads[r].ok)){ roadAnimated[r]=true; renderMap(); show('s-map'); $('#mapChar img').src=CHARS.drop.img; $('#mapMsg').innerHTML=`انطلقنا من <b>${STAGES[R0.from].name}</b>…`; const hs=document.querySelector(`.hot[data-i="${R0.from}"]`); if(hs) hs.scrollIntoView({block:'center',behavior:'smooth'}); await sleep(500); await driveCar(R0.from, R0.to); await sleep(350); }
+  if(tok!==roadToken) return; // فُتحت شاشة أحدث أثناء الحركة
   const mine = (P.dept===R0.dept);
   $('#roadcard').innerHTML = `
     <div class="qhead"><span class="num" style="font-family:'Noto Sans Arabic';font-weight:800;color:var(--sand)">على الطريق إلى ${STAGES[R0.to].name}</span><span class="stepkind"><img src="assets/car.svg" alt="" style="width:26px;height:14px">مهمة طريق • +١٠</span></div>
@@ -567,7 +568,7 @@ function roadFinish(r, ok, method, by){
   G.pts = Math.max(0, G.pts + (ok?ROAD_PTS:ROAD_SKIP)); hud(); save();
   floatDelta(ok?'+'+AR(ROAD_PTS)+' نقاط':sign(ROAD_SKIP)+' نقاط', ok?'plus':'minus');
   if(document.querySelector('.screen.active').id!=='s-road') { $('#roadcard').innerHTML=''; show('s-road'); }
-  const ctl=$('#roadCtl'); if(ctl) ctl.hidden=true; const cr=$('#roadCode'); if(cr){ cr.disabled=true; $('#roadCodeBtn').disabled=true; }
+  const ctl=$('#roadCtl'); if(ctl) ctl.style.display='none'; const cr=$('#roadCode'); if(cr){ cr.disabled=true; $('#roadCodeBtn').disabled=true; }
   const next=G.steps[G.step+1];
   const fb=document.createElement('div'); fb.className='fbinline'+(ok?'':' bad');
   fb.innerHTML=`<div class="head"><img src="${CHARS.drop.img}" alt=""><b>${ok?(by?`التقيت بـ ${esc(by)} من ${R0.dept}. `:'')+R0.done:'تخطّيت المهمة. البلاغ ما وصل هذه المرة.'} <span class="chip" style="color:var(--navy);background:#fff">${ok?'+'+AR(ROAD_PTS):'−٥'} نقاط</span></b></div>${ok?'<div class="fact">صوتك وصل للإدارة المعنية — هذا جوهر عمل المركز: الملاحظة تتحول إلى إجراء.</div>':''}`;
