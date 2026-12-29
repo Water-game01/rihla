@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003B34">
 <title>كل قطرة لها رحلة</title>
-<link rel="stylesheet" href="style.css?v=20261228090802">
+<link rel="stylesheet" href="style.css?v=20261229192053">
 <style>
   /* شريط المعلومات الثابت */
   .hudbar{position:sticky;top:0;z-index:30;margin:0 -16px 14px;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));background:rgba(0,59,52,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1.5px solid rgba(172,229,204,.75);box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff}
@@ -151,6 +151,22 @@
   .opt{padding:12px 14px;font-size:15px;min-height:46px}
   .opts{gap:8px;margin-top:12px}
   .stagenote{font-size:11px;color:var(--muted)}
+  /* السيارة على الخريطة ومهمة الطريق */
+  .car{position:absolute;width:13%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,59,52,.35));transition:none}
+  .car.flip img{transform:scaleX(-1)}
+  .car img{width:100%;display:block}
+  .roadcard .story{font-size:15px;line-height:1.8}
+  .deptchip{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+  .howscan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .howscan div{background:#EEF7F2;border-radius:12px;padding:10px;font-size:13px;line-height:1.6;text-align:center}
+  .howscan b{display:block;font-size:22px;margin-bottom:2px}
+  .codeRow{display:flex;gap:8px;margin-top:10px}
+  .codeRow .input{flex:1;text-align:center;letter-spacing:4px;font-weight:800;font-size:20px}
+  .qrbox{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .qrbox canvas,.qrbox img{width:220px;height:220px;image-rendering:pixelated}
+  .mycode{font-family:'Noto Sans Arabic';font-weight:800;font-size:28px;letter-spacing:6px;color:var(--navy)}
+  .hot .dots i.r{border-radius:1px;transform:rotate(45deg);width:8px;height:8px}
+  .hot .dots i.r.on{background:#FF9447}
   /* بازل مبسّط */
   .board{max-width:300px!important}
   .cell.empty{background:#EEF7F2;cursor:default}
@@ -167,7 +183,7 @@
       <div class="n wallet"><span id="hbCupWrap"></span><div><div class="v">٢٠٠</div><div class="k">لتر في كوبك</div></div></div>
       <div class="n"><img src="assets/icons/medal.png" alt=""><div><div class="v" id="hbPts">٠</div><div class="k">نقاط</div></div></div>
     </div>
-    <div class="home"><span class="chipmini" id="modeChip"></span><a class="ibtn" href="index.html?switch=1" aria-label="تغيير الاسم"><img src="assets/icons/btn_home.png" alt=""></a></div>
+    <div class="home" style="gap:4px"><button class="ibtn" id="btnMyCard" aria-label="بطاقتي" title="بطاقتي"><svg viewBox="0 0 48 48" width="42" height="42" style="filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))"><circle cx="24" cy="24" r="22" fill="#ACE5CC"/><g fill="#004E44"><rect x="12" y="12" width="9" height="9" rx="1.5"/><rect x="27" y="12" width="9" height="9" rx="1.5"/><rect x="12" y="27" width="9" height="9" rx="1.5"/><rect x="14.5" y="14.5" width="4" height="4" fill="#ACE5CC"/><rect x="29.5" y="14.5" width="4" height="4" fill="#ACE5CC"/><rect x="14.5" y="29.5" width="4" height="4" fill="#ACE5CC"/><rect x="27" y="27" width="4" height="4"/><rect x="32" y="27" width="4" height="4"/><rect x="27" y="32" width="4" height="4"/><rect x="32" y="32" width="4" height="4"/></g></svg></button><a class="ibtn" href="index.html?switch=1" aria-label="تغيير الاسم"><img src="assets/icons/btn_home.png" alt=""></a></div>
   </div></div>
 
   <!-- الخريطة -->
@@ -205,6 +221,9 @@
     </div>
   </section>
 
+  <!-- مهمة على الطريق -->
+  <section class="screen" id="s-road"><div class="card roadcard" id="roadcard"></div></section>
+
   <!-- كشف الرحلة -->
   <section class="screen" id="s-end">
     <div class="card dark center">
@@ -234,6 +253,13 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="delta" id="delta"></div>
+<div class="modal" id="cardModal" role="dialog" aria-label="بطاقتي">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b class="kufi">بطاقتي</b><button class="ibtn" id="cardClose" aria-label="إغلاق" style="width:36px;height:36px"><img src="assets/icons/btn_check.png" alt="" style="width:36px;height:36px"></button></div>
+    <div class="qrbox"><div id="myQR"></div><b class="kufi" id="myName" style="font-size:18px"></b><span class="deptchip" id="myDept"></span><div class="small muted">رمز إدارتي</div><div class="mycode" id="myCode"></div></div>
+    <p class="small muted center mt" style="margin-bottom:0">لما يحتاجك زميل في مهمة طريق، خلّه يمسح باركودك بكاميرا جواله، أو يكتب رمز إدارتك.</p>
+  </div>
+</div>
 <div class="modal" id="shareModal" role="dialog" aria-label="بطاقة النتيجة">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b class="kufi">بطاقة نتيجتك</b><button class="ibtn" id="shareClose" aria-label="إغلاق" style="width:36px;height:36px"><img src="assets/icons/btn_check.png" alt="" style="width:36px;height:36px"></button></div>
@@ -247,9 +273,10 @@
   </div>
 </div>
 
-<script src="questions.js?v=20261228092604"></script>
-<script src="cup.js?v=20261228091735"></script>
-<script src="profile.js?v=20261228085000"></script>
+<script src="questions.js?v=20261229192053"></script>
+<script src="qrcode.min.js"></script>
+<script src="cup.js?v=20261229192053"></script>
+<script src="profile.js?v=20261229192053"></script>
 <script>
 /* ============ أدوات ============ */
 const $ = s => document.querySelector(s);
@@ -267,9 +294,9 @@ function floatDelta(txt, cls){ const d=$('#delta'); d.textContent=txt; d.style.c
 const P = Profile.require() || {nick:'لاعب', dept:'', char:'drop'};
 
 /* ============ القواعد ============ */
-const PUZZLE_PTS = 10, SKIP_PTS = -5, STREAK_BONUS = 10, DONE_BONUS = 20;
+const PUZZLE_PTS = 10, SKIP_PTS = -5, STREAK_BONUS = 10, DONE_BONUS = 20, ROAD_PTS = 10, ROAD_SKIP = -5;
 const R = () => ({ questions: G.questions, maxScore: 200 });
-const MAX = () => 200 + 5*PUZZLE_PTS;   // 250
+const MAX = () => 200 + 5*PUZZLE_PTS + ROADS.length*ROAD_PTS;   // 290
 /* يختار لكل محطة سيناريو لم يُجرَّب على هذا الجهاز (ثم عشوائيًا إن جُرِّبت كلها) */
 function pickScenarios(){
   const seen = store.get('seen') || {};
@@ -287,13 +314,13 @@ function questionsFor(ids){
   ids.forEach((id,s)=>{ const sc=SCENARIOS[s].find(x=>x.id===id); sc.questions.forEach((q,i)=>qs.push({...q, n:n++, stage:s, qid:id+'-'+i, scenario:sc.name})); });
   return qs;
 }
-function buildStepsFrom(qs){ const st=[]; for(let s=0;s<5;s++){ qs.filter(q=>q.stage===s).forEach(q=>st.push({type:'q', n:q.n, stage:s})); st.push({type:'pipe', lvl:s, stage:s}); } return st; }
+function buildStepsFrom(qs){ const st=[]; for(let s=0;s<5;s++){ qs.filter(q=>q.stage===s).forEach(q=>st.push({type:'q', n:q.n, stage:s})); st.push({type:'pipe', lvl:s, stage:s}); const r=ROADS.findIndex(x=>x.from===s); if(r>=0) st.push({type:'road', r, stage:s}); } return st; }
 let G=null, autoT=null;
 function newGame(roundIdx){
   const today = new Date().toISOString().slice(0,10);
   const ids = pickScenarios(); const qs = questionsFor(ids);
   return { round: roundIdx, scenarios: ids, questions: qs, steps: buildStepsFrom(qs), step: 0, pts: 0, streak: 0, streakBonus: false,
-    answers: [], puzzles: [], correctK: 0, loopOK: 0,
+    answers: [], puzzles: [], roads: [], correctK: 0, loopOK: 0,
     nick: P.nick, dept: P.dept, char: P.char, official: (store.get('official_'+today) == null), date: today, startedAt: Date.now(), done:false };
 }
 const CUR = () => G.steps[G.step];
@@ -308,12 +335,12 @@ function hud(){
   if(!$('#hbCup')) $('#hbCupWrap').innerHTML=cupHTML('hbCup',34);
   setCup('hbCup', lvl);
   if($('#mapCupWrap')){ if(!$('#mapCup')) $('#mapCupWrap').innerHTML=cupHTML('mapCup',96); setCup('mapCup', lvl, '٢٠٠ لتر'); }
-  $('#modeChip').textContent='';
+  const mc=$('#modeChip'); if(mc) mc.textContent='';
 }
 
 /* مستوى الكوب: كل علامة على الزجاج = محطة مكتملة؛ داخل المحطة يرتفع بنسبة ما كُسب منها */
-function stageMax(s){ return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+q.pts,0) + PUZZLE_PTS; }
-function stageEarned(s){ return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+((G.answers[q.n-1]||{}).points||0),0) + ((G.puzzles[s]&&G.puzzles[s].ok)?PUZZLE_PTS:0); }
+function stageMax(s){ return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+q.pts,0) + PUZZLE_PTS + (ROADS.some(r=>r.from===s)?ROAD_PTS:0); }
+function stageEarned(s){ const ri=ROADS.findIndex(r=>r.from===s); return G.questions.filter(q=>q.stage===s).reduce((a,q)=>a+((G.answers[q.n-1]||{}).points||0),0) + ((G.puzzles[s]&&G.puzzles[s].ok)?PUZZLE_PTS:0) + ((ri>=0&&G.roads[ri]&&G.roads[ri].ok)?ROAD_PTS:0); }
 function cupLevel(){
   if (G.done) return cupLevelForStations(5, 0, G.final/MAX());
   let done=0; for(let s=0;s<5;s++){ if(stageState(s)==='done') done++; else break; }
@@ -332,17 +359,20 @@ function renderMap(){
     const state = stageState(i);
     const mark = state==='done' ? 'btn_check' : state==='locked' ? 'lock' : 'btn_play';
     const idx = G.steps.map((x,k)=>x.stage===i?k:-1).filter(k=>k>=0);
-    const dots = idx.map(k=>`<i class="${G.steps[k].type==='pipe'?'p':'q'} ${G.step>k?'on':''}"></i>`).join('');
+    const dots = idx.map(k=>`<i class="${G.steps[k].type==='pipe'?'p':G.steps[k].type==='road'?'r':'q'} ${G.step>k?'on':''}"></i>`).join('');
     s += `<button type="button" class="hot ${state}" data-i="${i}" style="left:${st.x}%;top:${st.y}%" aria-label="${st.name}">
       <div class="ring"><img class="mark" src="assets/icons/${mark}.png" alt=""><span class="num">${AR(i+1)}</span></div>
       <div class="lab"><b>${st.name}</b><span>${st.sub}</span><div class="dots">${dots}</div></div></button>`;
   });
   const pstage = G.done ? 3 : Math.min(G.loopOK, 2);
   s += `<img class="deco" src="assets/icons/plant${pstage}.png" alt="" style="left:47%;top:63%;width:${15+pstage*3}%">`;
+  const carAt = Math.min(4, (CUR()? (CUR().type==='road' ? ROADS[CUR().r].to : CUR().stage) : 4));
+  const cst = STAGES[carAt]; const carOff = carAt%2===0 ? -17 : 17;
+  s += `<div class="car ${carOff>0?'flip':''}" id="car" style="left:${cst.x+carOff}%;top:${cst.y+6}%"><img src="assets/car.svg" alt=""></div>`;
   $('#mapwrap').innerHTML = s;
   document.querySelectorAll('.hot').forEach(g=> g.onclick = ()=>{
     const i=+g.dataset.i, st=stageState(i);
-    if (st==='locked'){ toast('أكمل المحطة السابقة أولًا'); return; }
+    if (st==='locked' && !stageClickable(i)){ toast('أكمل المحطة السابقة أولًا'); return; }
     if (st==='done'){ toast('هذه المحطة مكتملة ✓'); return; }
     go();
   });
@@ -353,13 +383,15 @@ function renderMap(){
     $('#mapChar img').src = CHARS.drop.img;
     $('#mapMsg').innerHTML = `هلا يا <b>${esc(P.nick)}</b>! كوبك فيه ٢٠٠ لتر، ونقاطك تبدأ من الصفر. خمس محطات، في كل محطة سؤالان وبازل. ابدأ من <b>مقر المركز</b>.`;
   } else if (cur){
-    const who = cur.type==='pipe' ? 'flip' : QOF(cur).who; const c = CHARS[who];
+    const who = cur.type==='pipe' ? 'flip' : cur.type==='road' ? 'drop' : QOF(cur).who; const c = CHARS[who];
     $('#mapChar img').src = c.img;
-    $('#mapMsg').innerHTML = cur.type==='pipe' ? `<b>${STAGES[cur.stage].name}</b>: لوب جهّز لك شبكة المواسير.` : `<b>${STAGES[cur.stage].name}</b> مفتوحة. ${c.name} بانتظارك.`;
+    $('#mapMsg').innerHTML = cur.type==='pipe' ? `<b>${STAGES[cur.stage].name}</b>: لوب جهّز لك شبكة المواسير.` : cur.type==='road' ? `على الطريق إلى <b>${STAGES[ROADS[cur.r].to].name}</b>: ${ROADS[cur.r].title}. اضغط المحطة لمتابعة المهمة.` : `<b>${STAGES[cur.stage].name}</b> مفتوحة. ${c.name} بانتظارك.`;
   }
   hud();
 }
-function go(){ const cur=CUR(); if(!cur){ finish(); return; } if(cur.type==='q') openQuestion(); else openPipe(cur.lvl); }
+function go(){ const cur=CUR(); if(!cur){ finish(); return; } if(cur.type==='q') openQuestion(); else if(cur.type==='road') openRoad(cur.r); else openPipe(cur.lvl); }
+// ضغط المحطة المفتوحة أثناء مهمة الطريق يفتح المهمة؛ والمحطة التالية تبقى مقفلة حتى تكتمل
+function stageClickable(i){ const cur=CUR(); if(cur&&cur.type==='road' && i===ROADS[cur.r].to) return true; return stageState(i)==='open'; }
 function advance(){
   clearTimeout(autoT); autoT=null;
   if (!CUR()){ finish(); return; }
@@ -482,18 +514,86 @@ function pipeWon(){
   G.pts+=PUZZLE_PTS; G.puzzles[S.lvlIdx]={ok:true,taps:S.taps,secs:Math.round((Date.now()-S.started)/1000)}; hud(); save(); floatDelta('+'+AR(PUZZLE_PTS)+' نقطة','plus');
   $('#pipeCtl').hidden=true; const next=G.steps[G.step+1];
   const fb=document.createElement('div'); fb.className='fbinline'; fb.innerHTML=`<div class="head"><img src="assets/loop.png" alt=""><b>وصل الماء! <span class="chip" style="color:var(--navy);background:#fff">+${AR(PUZZLE_PTS)} نقاط</span></b></div><div class="fact">${AR(S.taps)} لفة خلال ${AR(Math.round((Date.now()-S.started)/1000))} ثانية.</div>`;
-  $('#pipeDone').appendChild(fb); armNext(fb, next? 'المحطة التالية: '+STAGES[next.stage].name : 'كشف الرحلة', next?'btn_play':'wallet');
+  $('#pipeDone').appendChild(fb); armNext(fb, !next ? 'كشف الرحلة' : next.type==='road' ? 'انطلق على الطريق' : 'المحطة التالية: '+STAGES[next.stage].name, !next?'wallet':'btn_play');
 }
 function pipeSkip(){
   if(S.won) return;
   G.pts=Math.max(0,G.pts+SKIP_PTS); G.puzzles[S.lvlIdx]={ok:false}; S.won=true; hud(); save(); floatDelta(sign(SKIP_PTS)+' نقاط','minus');
   $('#pipeCtl').hidden=true; const next=G.steps[G.step+1];
   const fb=document.createElement('div'); fb.className='fbinline bad'; fb.innerHTML=`<div class="head"><img src="assets/drop.png" alt=""><b>تخطّيت البازل <span class="chip" style="color:var(--navy);background:#fff">−٥ نقاط</span></b></div><div class="fact">المحطة بقيت بلا ماء هذه المرة.</div>`;
-  $('#pipeDone').appendChild(fb); armNext(fb, next? 'المحطة التالية: '+STAGES[next.stage].name : 'كشف الرحلة', next?'btn_play':'wallet');
+  $('#pipeDone').appendChild(fb); armNext(fb, !next ? 'كشف الرحلة' : next.type==='road' ? 'انطلق على الطريق' : 'المحطة التالية: '+STAGES[next.stage].name, !next?'wallet':'btn_play');
 }
 $('#btnSkip').onclick=pipeSkip;
 $('#pipeMap').onclick=backToMap;
 window.addEventListener('resize',()=>{ if(S&&$('#s-pipe').classList.contains('active')) $('#board').style.width=Math.min(300, window.innerWidth-48)+'px'; });
+
+/* ============ الطريق: السيارة تتحرك ثم المهمة ============ */
+function driveCar(from, to){
+  return new Promise(res=>{
+    const car=$('#car'); if(!car){ res(); return; }
+    const a=STAGES[from], b=STAGES[to]; const ax=a.x+(from%2===0?-17:17), ay=a.y+6, bx=b.x+(to%2===0?-17:17), by=b.y+6;
+    const cx=(ax+bx)/2+(from%2===0?10:-10), cy=(ay+by)/2; // منحنى خفيف
+    car.classList.toggle('flip', bx>ax);
+    const t0=performance.now(), dur=2400;
+    function step(now){ const t=Math.min(1,(now-t0)/dur); const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      const x=(1-e)*(1-e)*ax+2*(1-e)*e*cx+e*e*bx, y=(1-e)*(1-e)*ay+2*(1-e)*e*cy+e*e*by;
+      car.style.left=x+'%'; car.style.top=y+'%'; if(t<1) requestAnimationFrame(step); else res(); }
+    requestAnimationFrame(step);
+  });
+}
+let roadAnimated = {};
+async function openRoad(r){
+  const R0=ROADS[r];
+  if(!roadAnimated[r] && !(G.roads[r]&&G.roads[r].ok)){ roadAnimated[r]=true; renderMap(); show('s-map'); $('#mapChar img').src=CHARS.drop.img; $('#mapMsg').innerHTML=`انطلقنا من <b>${STAGES[R0.from].name}</b>…`; await sleep(300); await driveCar(R0.from, R0.to); await sleep(350); }
+  const mine = (P.dept===R0.dept);
+  $('#roadcard').innerHTML = `
+    <div class="qhead"><span class="num" style="font-family:'Noto Sans Arabic';font-weight:800;color:var(--sand)">على الطريق إلى ${STAGES[R0.to].name}</span><span class="stepkind"><img src="assets/car.svg" alt="" style="width:26px;height:14px">مهمة طريق • +١٠</span></div>
+    <div class="char" style="margin-top:8px"><img src="${CHARS.drop.img}" alt="" style="width:64px;height:64px"><div class="bubble"><div class="qtitle" style="font-size:17px">${R0.title}</div><div class="story">${R0.story}</div></div></div>
+    <div class="mt" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${R0.ask}</b><span class="deptchip">${R0.dept}</span></div>
+    ${mine?`<p class="small muted">أنت من ${R0.dept}، فالبلاغ لازم يوصل لزميل غيرك من نفس الإدارة.</p>`:''}
+    <div class="howscan"><div><b>١</b>اطلب من زميلك يفتح «بطاقتي» من الزر <svg viewBox="0 0 48 48" width="16" height="16" style="vertical-align:-3px"><circle cx="24" cy="24" r="22" fill="#004E44"/></svg> أعلى صفحته</div><div><b>٢</b>امسح باركوده بكاميرا جوالك، وتفتح لك المحطة مباشرة</div></div>
+    <div class="small muted mt">ما لقيت أحد قريب؟ اكتب رمز إدارته المكتوب تحت باركوده:</div>
+    <div class="codeRow"><input class="input" id="roadCode" inputmode="numeric" maxlength="4" placeholder="••••"><button class="btn" id="roadCodeBtn">تحقق</button></div>
+    <div id="roadDone"></div>
+    <div class="ibtn-row mt" style="justify-content:space-between" id="roadCtl"><button class="btn ghost sm" id="roadSkip">تخطّي المهمة (−٥ نقاط)</button><span class="ibtn-lbl"><button class="ibtn" id="roadMap" aria-label="الخريطة"><img src="assets/icons/btn_back.png" alt=""></button>الخريطة</span></div>`;
+  $('#roadMap').onclick=backToMap;
+  $('#roadSkip').onclick=()=>roadFinish(r,false,'skip');
+  $('#roadCodeBtn').onclick=()=>{ const v=$('#roadCode').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if(v===deptCode(R0.dept)) roadFinish(r,true,'code'); else { toast('الرمز ما يطابق إدارة '+R0.dept); $('#roadCode').value=''; } };
+  show('s-road');
+}
+function roadFinish(r, ok, method, by){
+  if(G.roads[r]) return;
+  const R0=ROADS[r]; G.roads[r]={ok, method, by:by||null};
+  G.pts = Math.max(0, G.pts + (ok?ROAD_PTS:ROAD_SKIP)); hud(); save();
+  floatDelta(ok?'+'+AR(ROAD_PTS)+' نقاط':sign(ROAD_SKIP)+' نقاط', ok?'plus':'minus');
+  if(document.querySelector('.screen.active').id!=='s-road') { $('#roadcard').innerHTML=''; show('s-road'); }
+  const ctl=$('#roadCtl'); if(ctl) ctl.hidden=true; const cr=$('#roadCode'); if(cr){ cr.disabled=true; $('#roadCodeBtn').disabled=true; }
+  const next=G.steps[G.step+1];
+  const fb=document.createElement('div'); fb.className='fbinline'+(ok?'':' bad');
+  fb.innerHTML=`<div class="head"><img src="${CHARS.drop.img}" alt=""><b>${ok?(by?`التقيت بـ ${esc(by)} من ${R0.dept}. `:'')+R0.done:'تخطّيت المهمة. البلاغ ما وصل هذه المرة.'} <span class="chip" style="color:var(--navy);background:#fff">${ok?'+'+AR(ROAD_PTS):'−٥'} نقاط</span></b></div>${ok?'<div class="fact">صوتك وصل للإدارة المعنية — هذا جوهر عمل المركز: الملاحظة تتحول إلى إجراء.</div>':''}`;
+  ($('#roadDone')||$('#roadcard')).appendChild(fb);
+  armNext(fb, next? 'المحطة التالية: '+STAGES[next.stage].name : 'كشف الرحلة', 'btn_play');
+}
+/* ---- بطاقتي: باركود يفتح رابط اللعبة عند الزميل ويحمل إدارتي واسمي ---- */
+function myCardURL(){ const u=new URL(location.href); u.search=''; u.searchParams.set('peer','1'); u.searchParams.set('pd',P.dept); u.searchParams.set('pn',P.nick); return u.toString(); }
+$('#btnMyCard').onclick=()=>{
+  const url=myCardURL(); const q=qrcode(0,'M'); q.addData(url); q.make();
+  $('#myQR').innerHTML=q.createImgTag(5,8); $('#myName').textContent=P.nick; $('#myDept').textContent=P.dept; $('#myCode').textContent=AR(deptCode(P.dept));
+  $('#cardModal').classList.add('open');
+};
+$('#cardClose').onclick=()=>$('#cardModal').classList.remove('open');
+$('#cardModal').onclick=e=>{ if(e.target.id==='cardModal') $('#cardModal').classList.remove('open'); };
+/* ---- وصول عبر مسح باركود زميل ---- */
+function handlePeer(){
+  const u=new URL(location.href); if(u.searchParams.get('peer')!=='1') return;
+  const pd=u.searchParams.get('pd')||'', pn=(u.searchParams.get('pn')||'').slice(0,14);
+  ['peer','pd','pn'].forEach(k=>u.searchParams.delete(k)); history.replaceState(null,'',u.toString());
+  if(!G || G.done) { toast(`التقيت بـ ${pn} من ${pd}`); return; }
+  const cur=CUR();
+  if(cur && cur.type==='road' && ROADS[cur.r].dept===pd && pn!==P.nick){ roadAnimated[cur.r]=true; roadFinish(cur.r,true,'scan',pn); }
+  else if(cur && cur.type==='road'){ toast(`${pn} من ${pd} — المهمة تحتاج زميلًا من ${ROADS[cur.r].dept}`); renderMap(); show('s-map'); }
+  else toast(`التقيت بـ ${pn} من ${pd}. ما عندك مهمة طريق الآن.`);
+}
 
 /* ============ النهاية ============ */
 function finish(){
@@ -516,6 +616,8 @@ function renderStatement(){
   rows.push(['سلسلة ذهبية', `+${AR(G.streakBonus?STREAK_BONUS:0)} نقطة`]);
   const ok=G.puzzles.filter(p=>p&&p.ok).length, sk=G.puzzles.filter(p=>p&&!p.ok).length;
   rows.push([`توصيل الموية (${AR(ok)} من ٥${sk?`، تخطّيت ${AR(sk)}`:''})`, `${sign(ok*PUZZLE_PTS+sk*SKIP_PTS)} نقطة`]);
+  const rok=G.roads.filter(r=>r&&r.ok).length, rsk=G.roads.filter(r=>r&&!r.ok).length;
+  rows.push([`مهام الطريق (${AR(rok)} من ${AR(ROADS.length)}${rsk?`، تخطّيت ${AR(rsk)}`:''})`, `${sign(rok*ROAD_PTS+rsk*ROAD_SKIP)} نقطة`]);
   rows.push(['إتمام المحطات الخمس', `+${AR(DONE_BONUS)} نقطة`]);
   $('#tab-stmt').innerHTML=`<table class="stmt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr class="total"><td>النتيجة النهائية</td><td>${AR(G.final)} من ${AR(MAX())}</td></tr></table>
   <p class="small muted mt">${G.official?'محاولة رسمية — تدخل في متوسط الإدارة.':'محاولة إضافية — خارج الترتيب الرسمي.'}</p>`;
@@ -529,6 +631,7 @@ function renderBadges(){
     {ic:'recorder',n:'مهندس الشبكة',d:'خمسة بازلات بلا تخطّي',on:G.puzzles.filter(p=>p&&p.ok).length===5},
     {ic:'jacket',n:'كابتن الرحلة',d:'إنهاء المحطات الخمس',on:true},
     {ic:'stopwatch',n:'سلسلة ذهبية',d:'ثلاث إجابات صحيحة متتالية',on:G.streakBonus},
+    {ic:'tablet',n:'صوتك يوصل',d:'أوصلت مهام الطريق الأربع لزملائك',on:G.roads.filter(r=>r&&r.ok).length===ROADS.length},
     {ic:'trophy',n:'أسطورة الماء',d:'المركز الأول عند الإقفال',on:top&&top.me},
   ];
   G.badges=B.filter(b=>b.on).map(b=>b.n);
@@ -602,7 +705,7 @@ async function buildShareCard(){
   x.font="800 150px 'Noto Sans Arabic'"; x.fillText(AR(G.final), W/2, 1215);
   x.fillStyle=MUTED; x.font="600 32px 'Noto Sans Arabic'"; x.fillText(`نقطة من ${AR(MAX())}`, W/2, 1262);
   /* الشارات: أيقونات صغيرة يمين الأسفل */
-  const Bicons={'دروب بوس':'award','محقق دقيق':'casefile','لوب ماستر':'recycle','مهندس الشبكة':'recorder','كابتن الرحلة':'jacket','سلسلة ذهبية':'stopwatch','أسطورة الماء':'trophy'};
+  const Bicons={'دروب بوس':'award','محقق دقيق':'casefile','لوب ماستر':'recycle','مهندس الشبكة':'recorder','كابتن الرحلة':'jacket','سلسلة ذهبية':'stopwatch','صوتك يوصل':'tablet','أسطورة الماء':'trophy'};
   const badges=(G.badges||[]).slice(0,4);
   for(let i=0;i<badges.length;i++){ const im=await loadImg(`assets/icons/${Bicons[badges[i]]||'medal'}.png`); const bx=W-90-i*96; if(im) x.drawImage(im,bx-72,1120,72,72); }
   if(badges.length){ x.fillStyle=MUTED; x.font="500 22px 'Noto Sans Arabic'"; x.textAlign='right'; x.fillText(`${AR(badges.length)} ${badges.length>2?'شارات':'شارة'}`, W-90, 1225); x.textAlign='center'; }
@@ -627,6 +730,7 @@ const saved=store.get('game');
 if (saved && !saved.done && saved.nick===P.nick && saved.questions){ G=saved; renderMap(); show('s-map'); toast('رجعناك لمكان ما وقفت'); }
 else start(0);
 hud();
+handlePeer();
 </script>
 </body>
 </html>
